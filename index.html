@@ -143,7 +143,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
           <div class="note">Sectores ICAO (Doc 8168) con ±5° de flexibilidad en los límites. El diagrama va orientado con el rumbo de acercamiento hacia arriba; la flecha N marca el norte. Gota con 30° respecto al alejamiento.</div>
         </div>
       </details>
-      <div class="srch"><input id="q" type="search" placeholder="Buscar carta (ILS 21, SID, 10-9…)" autocomplete="off"></div>
+      <div class="srch"><input id="q" type="search" placeholder="Buscar: ils 21, vor 35, salida, lemg star…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
       <div class="tabs" id="tabs"></div>
       <div class="srcs" id="srcs"></div>
       <div id="list"><div class="empty">Cargando cartas…</div></div>
@@ -179,7 +179,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     </div>
 </div>
   </main>
-<div id="pick" hidden><div class="box"><div class="hd"><input id="pq" type="search" placeholder="Buscar aeródromo (OACI o nombre)" autocomplete="off"><button class="ib" id="pclose">✕</button></div><div class="ls" id="pls"></div></div></div>
+<div id="pick" hidden><div class="box"><div class="hd"><input id="pq" type="search" placeholder="Buscar aeródromo (OACI o nombre)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button class="ib" id="pclose">✕</button></div><div class="ls" id="pls"></div></div></div>
 </div>
 <div id="lock" style="position:fixed;inset:0;z-index:50;background:#0f1720;display:grid;place-items:center;padding:24px">
 <form id="lf" style="width:min(360px,100%);display:grid;gap:12px;text-align:center">
@@ -240,15 +240,33 @@ function chips(){
   const hasMine=C.some(x=>x.ap===st.ap&&x.src!=='AIP ENAIRE');
   $('warn').innerHTML=n&&hasMine?`<div class="warn">⚠ ${n} carta(s) del AIP de ${esc(st.ap)} han cambiado desde que cargaste tus cartas (${esc(META.mine_loaded)}). Revisa tus CECAF / Jeppesen equivalentes.</div>`:'';
 }
+
+const SYN={pista:['rwy'],runway:['rwy'],rw:['rwy'],salida:['sid','salida','dep'],salidas:['sid','salida'],sid:['sid','salida'],dep:['sid','salida'],llegada:['star','llegada','arr'],llegadas:['star','llegada'],star:['star','llegada'],arr:['star','llegada'],aproximacion:['aproximacion','iac','app'],aprox:['aproximacion','iac','app'],app:['aproximacion','app'],plano:['plano','adc','aerodromo'],aerodromo:['aerodromo','adc','plano'],visual:['visual','vac'],tacan:['tacan','tcn','hi tacan'],tcn:['tacan','tcn'],gps:['rnp','rnav','gps'],rnav:['rnav','rnp'],rnp:['rnp','rnav'],espera:['espera','hold','holding'],intercepcion:['interceptacion','intercepcion'],interceptacion:['interceptacion'],abreviaturas:['abreviaturas'],frecuencias:['radioayudas','frecuencias'],obstaculos:['obstaculos','aoc'],radar:['radar','par','sra'],loc:['loc','localizer'],izq:['l'],izquierda:['l'],dcha:['r'],derecha:['r']};
+const STOP=new Set(['rwy','de','la','el','del','carta','para','y']);
+function qN(t){return (t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/([a-z])(\d)/g,'$1 $2').replace(/(\d)([a-z])/g,'$1 $2').replace(/[^a-z0-9]+/g,' ').trim()}
+const qZ=w=>/^\d+$/.test(w)?(w.replace(/^0+(?=\d)/,'')):w;
+function lev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
+function hay(x){if(x._h)return x._h;const t=qN(x.name+' '+x.ap+' '+(APN[x.ap]||AP[x.ap]||'')+' '+x.cat+' '+x.src+' '+(x.ap==='EMTA'?'lezm zamora emta ficha':x.ap==='MAN'?'manual cecaf generalidades':''));return x._h={s:' '+t+' ',w:t.split(' ').map(qZ)}}
+function qMatcher(q){
+  let toks=qN(q).split(' ').filter(Boolean);const keep=toks.filter(t=>!STOP.has(t));if(keep.length)toks=keep;
+  const T=toks.map(t=>{const alts=SYN[t]?SYN[t].slice():[t];if(!alts.includes(t))alts.push(t);return alts.map(qZ)});
+  return x=>{const h=hay(x);return T.every(alts=>alts.some(a=>{
+    if(/^\d+$/.test(a))return h.w.some(w=>w===a||(w.startsWith(a)&&/^\d+$/.test(w)));
+    if(a.includes(' '))return h.s.includes(' '+a);
+    if(h.w.some(w=>w.startsWith(a)))return true;
+    if(a.length>=5)return h.w.some(w=>w.length>=a.length-1&&lev1(a,w.slice(0,a.length))||lev1(a,w));
+    return false}))}}
 function list(){
   const q=st.q.trim().toLowerCase();
   if(st.ap==='FLT'){shown=FLIGHT.map(k=>C.find(x=>x.k===k)).filter(Boolean);
     $('list').innerHTML=shown.length?shown.map((x,i)=>`<div class="it${cur&&cur.k===x.k?' on':''}" data-k="${esc(x.k)}" role="button" tabindex="0"><img loading="lazy" src="${SRC(x.th)}" alt=""><div><b><span class="num">${i+1}</span>${esc(x.name)}</b><span>${esc(x.ap==='EMTA'?'LEZM':x.ap==='MAN'?'Manual del Piloto':x.ap)} · ${esc(SRCL[x.src]||x.src)}</span></div><div class="fo"><button data-up="${i}" aria-label="Subir">▲</button><button data-dn="${i}" aria-label="Bajar">▼</button><button data-rm="${i}" aria-label="Quitar">✕</button></div></div>`).join(''):'<div class="empty">Tu vuelo está vacío. Abre una carta y toca <b>✈+</b> para añadirla. Aquí quedan en orden y pasas de una a otra deslizando la carta o con ◀ ▶.</div>';return}
-  shown=C.filter(x=>inAp(x)&&(st.cat==='Todas'||x.cat===st.cat)&&(st.src==='Todas'||x.src===st.src)&&(!q||(x.name+' '+x.ap+' '+x.cat+' '+x.src).toLowerCase().includes(q)));
+  const M=q?qMatcher(q):null;
+  shown=C.filter(x=>inAp(x)&&(st.cat==='Todas'||x.cat===st.cat)&&(st.src==='Todas'||x.src===st.src)&&(!M||M(x)));
+  if(M&&st.ap!=='FLT'){const S=new Set(shown);const oth=C.filter(x=>!S.has(x)&&!x.gone&&M(x)).slice(0,60);oth.forEach(x=>x._oth=1);shown.forEach(x=>x._oth=0);shown=shown.concat(oth)}
   if(!shown.length){$('list').innerHTML=`<div class="empty">${st.ap==='FAV'?'Aún no tienes favoritas: toca la estrella de una carta.':st.ap==='CHG'?'Sin cambios en el AIP en los últimos 28 días.':'No hay cartas con este filtro.'}</div>`+histHtml();return}
   let html='',g='';
   for(const x of shown){
-    const gg=(st.ap==='FAV'||st.ap==='CHG'?x.ap+' · ':'')+x.cat;
+    const gg=x._oth&&q?'En otros aeródromos':(st.ap==='FAV'||st.ap==='CHG'?x.ap+' · ':'')+x.cat;
     if(gg!==g){g=gg;html+=`<div class="grp">${esc(g)}</div>`}
     html+=`<div class="it${cur&&cur.k===x.k?' on':''}${x.gone?' gone':''}" data-k="${esc(x.k)}" role="button" tabindex="0"><img loading="lazy" src="${SRC(x.th)}" alt=""><div><b>${esc(x.name)}${badge(x)}</b><span>${esc(x.ap==='EMTA'?'LEZM Zamora':x.ap==='MAN'?'Manual del Piloto':x.ap)} · ${esc(SRCL[x.src]||x.src)}</span></div>${x.gone?'<span></span>':`<button class="pin${favs.has(x.k)?' on':''}" data-pin="${esc(x.k)}" aria-label="Favorita">★</button>`}</div>`;
   }
