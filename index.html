@@ -100,6 +100,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #pal{position:absolute;left:50%;transform:translateX(-50%);top:66px;z-index:4;display:flex;gap:6px;align-items:center;background:rgba(17,27,38,.96);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
 #pal .sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent}#pal .sw.on{border-color:#fff}
 #pal button.t{min-height:36px;padding:0 10px;border-radius:8px;background:#1d2a38;font-size:13px;font-weight:600}
+#pal button.t.on{background:var(--fav);color:#04121f}
+#favpop{position:absolute;right:10px;top:62px;z-index:6;width:min(360px,92vw);max-height:70vh;overflow:auto;background:rgba(17,27,38,.98);border:1px solid var(--line);border-radius:12px;padding:6px}
+#favpop button{display:block;width:100%;text-align:left;padding:11px 12px;border-radius:8px;min-height:44px;font-size:14px}#favpop button:hover,#favpop button.on{background:#13324f}#favpop small{color:var(--mut);margin-left:6px}#favpop .e{padding:14px;color:var(--mut);font-size:13px}
+#fpin.on{color:var(--fav)}
 #pen.on,#menu.on{background:var(--acc);color:#04121f}
 @media(max-width:820px){#app{grid-template-columns:1fr}#view{position:fixed;inset:0;display:none;z-index:5}#app.open #view{display:block}#back{display:inline-grid}}
 @media(max-width:520px){#bar .ib{min-width:40px;padding:0 7px}#rot{display:none}}
@@ -145,9 +149,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <button class="ib" id="pen" aria-label="Lápiz">✏️</button>
       <button class="ib" id="fit" aria-label="Ajustar">Ajustar</button>
       <button class="ib" id="night" aria-label="Modo noche">Noche</button>
-      <button class="ib" id="fpin" aria-label="Favorita">★</button>
+      <button class="ib" id="fpin" aria-label="Marcar como favorita">☆</button>
+      <button class="ib" id="favbtn" aria-label="Abrir favoritas">★ Fav</button>
     </div>
-    <div id="toast" hidden style="position:absolute;left:50%;top:72px;transform:translateX(-50%);z-index:6;background:rgba(17,27,38,.96);border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-weight:600"></div><div id="pal" hidden><button class="sw on" data-c="#e5262a" style="background:#e5262a"></button><button class="sw" data-c="#1f6fe5" style="background:#1f6fe5"></button><button class="sw" data-c="#17a34a" style="background:#17a34a"></button><button class="sw" data-c="#111" style="background:#111"></button><button class="t" data-w="1">Fino</button><button class="t" data-w="2">Grueso</button><button class="t" id="inkUndo">Deshacer</button><button class="t" id="inkClr">Borrar todo</button></div><div id="stage"><div id="hint">Elige un aeropuerto y una carta.<br>Pellizca para hacer zoom, arrastra para moverla y toca dos veces para acercar.</div><div id="cw" hidden><img id="chart" alt=""><svg id="ov"></svg><svg id="ink"></svg></div></div>
+    <div id="toast" hidden style="position:absolute;left:50%;top:72px;transform:translateX(-50%);z-index:6;background:rgba(17,27,38,.96);border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-weight:600"></div><div id="favpop" hidden></div><div id="pal" hidden><button class="sw on" data-c="#e5262a" style="background:#e5262a"></button><button class="sw" data-c="#1f6fe5" style="background:#1f6fe5"></button><button class="sw" data-c="#17a34a" style="background:#17a34a"></button><button class="sw" data-c="#111" style="background:#111"></button><button class="t" data-w="1">Fino</button><button class="t" data-w="2">Grueso</button><button class="t" id="inkErase">Goma</button><button class="t" id="inkUndo">Deshacer</button><button class="t" id="inkClr">Borrar todo</button></div><div id="stage"><div id="hint">Elige un aeropuerto y una carta.<br>Pellizca para hacer zoom, arrastra para moverla y toca dos veces para acercar.</div><div id="cw" hidden><img id="chart" alt=""><svg id="ov"></svg><svg id="ink"></svg></div></div>
     <div id="hbox" hidden style="display:none!important">
       <div class="chips" id="bChips"></div>
       <div class="r">
@@ -194,7 +199,7 @@ function startSW(){if(!('serviceWorker' in navigator))return;const sy=document.g
 </script>
 <script>
 {
-const AP={LESA:'Salamanca',LEVD:'Valladolid',LELN:'León',LEGT:'Getafe',EMTA:'Fichas LEZM',CHG:'Cambios AIP',FAV:'Favoritas'};
+const AP={FAV:'Favoritas',LESA:'Salamanca',LEVD:'Valladolid',LELN:'León',LEGT:'Getafe',EMTA:'Fichas LEZM',CHG:'Cambios AIP'};
 const CATS=['Todas','Aeródromo','Llegada','Salida','Aproximación','Otras'];
 const SRCL={'Todas':'Todas','AIP ENAIRE':'AIP ENAIRE','CECAF (SP AF)':'CECAF','Jeppesen':'Jeppesen','Cartas locales EMTA':'Locales EMTA','EMTA':'EMTA'};
 const SORD=['AIP ENAIRE','CECAF (SP AF)','Jeppesen','Cartas locales EMTA','EMTA'];
@@ -239,7 +244,11 @@ const inkW=()=>Math.min(img.naturalWidth,img.naturalHeight)/1000*(penW===1?3:7);
 function inkPath(st){return `<path d="M${st.p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' L')}" fill="none" stroke="${st.c}" stroke-width="${st.w}" stroke-linecap="round" stroke-linejoin="round"/>`}
 function inkDraw(){if(!cur){ink.innerHTML='';return}ink.innerHTML=(INK[cur.k]||[]).map(inkPath).join('')+(stroke?inkPath(stroke):'')}
 function inkPt(e){const r=stage.getBoundingClientRect();const m=new DOMMatrix(getComputedStyle(cw).transform).inverse();const q=m.transformPoint(new DOMPoint(e.clientX-r.left,e.clientY-r.top));return [q.x,q.y]}
-function inkSave(){store.set('ef2_ink',INK)}let T={s:1,x:0,y:0,r:0};
+function inkSave(){store.set('ef2_ink',INK)}
+let erase=false,erasing=false,penDown=false;
+function eraseAt(q){if(!cur||!INK[cur.k])return;const r=16/(T.s||1),r2=r*r,out=[];
+  for(const st of INK[cur.k]){let seg=[];for(const p of st.p){if((p[0]-q[0])**2+(p[1]-q[1])**2<r2){if(seg.length>1)out.push({c:st.c,w:st.w,p:seg});seg=[]}else seg.push(p)}if(seg.length>1)out.push({c:st.c,w:st.w,p:seg})}
+  INK[cur.k]=out;inkDraw()}let T={s:1,x:0,y:0,r:0};
 function apply(){cw.style.transform=`translate(${T.x}px,${T.y}px) scale(${T.s}) rotate(${T.r}deg)`}
 function dims(){const rot=T.r%180!==0;return rot?[img.naturalHeight,img.naturalWidth]:[img.naturalWidth,img.naturalHeight]}
 function fit(){
@@ -256,7 +265,7 @@ function open(k){
   img.onload=()=>{ov.setAttribute('width',img.naturalWidth);ink.setAttribute('width',img.naturalWidth);ink.setAttribute('height',img.naturalHeight);ink.setAttribute('viewBox',`0 0 ${img.naturalWidth} ${img.naturalHeight}`);ov.setAttribute('height',img.naturalHeight);ov.setAttribute('viewBox',`0 0 ${img.naturalWidth} ${img.naturalHeight}`);img.style.width=img.naturalWidth+'px';img.style.height=img.naturalHeight+'px';fit();inkDraw();loadHold()};ensureImg(x.img).then(u=>{if(cur===x)img.src=u});
   $('ttl').innerHTML=`${esc(x.name)}${badge(x)}<small>${esc(x.ap==='EMTA'?'LEZM Zamora':x.ap)} · ${esc(SRCL[x.src]||x.src)}</small>`;
   
-  $('fpin').classList.toggle('on',favs.has(k));
+  setPin(favs.has(k));
   $('app').classList.add('open');
   document.querySelectorAll('.it').forEach(e=>e.classList.toggle('on',e.dataset.k===k));
   store.set('ef2_last',k);
@@ -264,15 +273,16 @@ function open(k){
 function step(d){if(!cur)return;const s=shown.filter(x=>!x.gone);if(!s.length)return;let i=s.findIndex(x=>x.k===cur.k);i=(i+d+s.length)%s.length;open(s[i].k)}
 const pts=new Map();let last=null,lastTap=0;
 let down=null;
-stage.addEventListener('pointerdown',e=>{if(pen&&cur&&pts.size===0){stroke={c:penC,w:inkW(),p:[inkPt(e)]}}else if(stroke){stroke=null;inkDraw()}down=pts.size===0?{x:e.clientX,y:e.clientY,t:Date.now()}:null;stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});last=null;
-  if(pts.size===1&&!pen){const now=Date.now();if(now-lastTap<300&&!mark){zoomAt(e.clientX,e.clientY,T.s*2.2)}lastTap=now}});
+stage.addEventListener('pointerdown',e=>{const usePen=cur&&pts.size===0&&(pen||e.pointerType==='pen');penDown=!!usePen;if(usePen){if(erase){erasing=true;eraseAt(inkPt(e))}else stroke={c:penC,w:inkW(),p:[inkPt(e)]}}else if(stroke){stroke=null;inkDraw()}down=pts.size===0?{x:e.clientX,y:e.clientY,t:Date.now()}:null;stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});last=null;
+  if(pts.size===1&&!penDown){const now=Date.now();if(now-lastTap<300&&!mark){zoomAt(e.clientX,e.clientY,T.s*2.2)}lastTap=now}});
 stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const prev=pts.get(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===1&&erasing){eraseAt(inkPt(e));return}
   if(pts.size===1&&stroke){stroke.p.push(inkPt(e));inkDraw();return}
-  if(pts.size===1&&!pen){T.x+=e.clientX-prev.x;T.y+=e.clientY-prev.y;apply()}
+  if(pts.size===1&&!penDown){T.x+=e.clientX-prev.x;T.y+=e.clientY-prev.y;apply()}
   else if(pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
     if(last){const k=d/last.d;const r=stage.getBoundingClientRect();const px=cx-r.left,py=cy-r.top;T.x=px-(px-T.x)*k+(cx-last.cx);T.y=py-(py-T.y)*k+(cy-last.cy);T.s*=k;apply()}
     last={d,cx,cy}}});
-const up=e=>{if(stroke&&pts.size===1){if(stroke.p.length>1){(INK[cur.k]=INK[cur.k]||[]).push(stroke);inkSave()}stroke=null;inkDraw()}if(e.type==='pointerup'&&down&&pts.size===1&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8&&Date.now()-down.t<500)tapAt(e.clientX,e.clientY);pts.delete(e.pointerId);last=null;if(!pts.size)down=null};stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+const up=e=>{if(erasing&&pts.size===1){erasing=false;inkSave()}if(pts.size===1)penDown=false;if(stroke&&pts.size===1){if(stroke.p.length>1){(INK[cur.k]=INK[cur.k]||[]).push(stroke);inkSave()}stroke=null;inkDraw()}if(e.type==='pointerup'&&down&&pts.size===1&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8&&Date.now()-down.t<500)tapAt(e.clientX,e.clientY);pts.delete(e.pointerId);last=null;if(!pts.size)down=null};stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 stage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,T.s*(e.deltaY<0?1.15:1/1.15))},{passive:false});
 function zoomAt(cx,cy,ns){const r=stage.getBoundingClientRect();const px=cx-r.left,py=cy-r.top,k=ns/T.s;T.x=px-(px-T.x)*k;T.y=py-(py-T.y)*k;T.s=ns;apply()}
 
@@ -428,19 +438,26 @@ $('aps').onclick=e=>{const b=e.target.closest('[data-ap]');if(!b)return;st.ap=b.
 $('tabs').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;st.cat=b.dataset.cat;save();chips();list()};
 $('srcs').onclick=e=>{const b=e.target.closest('[data-src]');if(!b)return;st.src=b.dataset.src;save();chips();list()};
 $('q').oninput=e=>{st.q=e.target.value;list()};
-$('list').onclick=e=>{const pin=e.target.closest('[data-pin]');if(pin){const k=pin.dataset.pin;favs.has(k)?favs.delete(k):favs.add(k);save();list();if(cur&&cur.k===k)$('fpin').classList.toggle('on',favs.has(k));return}
+$('list').onclick=e=>{const pin=e.target.closest('[data-pin]');if(pin){const k=pin.dataset.pin;favs.has(k)?favs.delete(k):favs.add(k);save();list();if(cur&&cur.k===k)setPin(favs.has(k));return}
   const it=e.target.closest('[data-k]');if(it)open(it.dataset.k)};
 $('menu').onclick=()=>{const a=$('app');a.classList.toggle('nomenu');$('menu').classList.toggle('on',a.classList.contains('nomenu'));store.set('ef2_nomenu',a.classList.contains('nomenu'));setTimeout(()=>{if(cur)fit()},60)};
 if(store.get('ef2_nomenu',false)){$('app').classList.add('nomenu');$('menu').classList.add('on')}
 $('pen').onclick=()=>{pen=!pen;$('pen').classList.toggle('on',pen);$('pal').hidden=!pen};
 $('pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){penC=b.dataset.c;document.querySelectorAll('#pal .sw').forEach(x=>x.classList.toggle('on',x===b))}if(b.dataset.w)penW=+b.dataset.w;
+  if(b.id==='inkErase'){erase=!erase;b.classList.toggle('on',erase)}
+  if(b.dataset.c&&erase){erase=false;$('inkErase').classList.remove('on')}
   if(b.id==='inkUndo'&&cur&&INK[cur.k]&&INK[cur.k].length){INK[cur.k].pop();inkSave();inkDraw()}
   if(b.id==='inkClr'&&cur&&INK[cur.k]){if(b.dataset.c2){delete INK[cur.k];inkSave();inkDraw();b.textContent='Borrar todo';delete b.dataset.c2}else{b.textContent='¿Seguro? Toca otra vez';b.dataset.c2=1;setTimeout(()=>{b.textContent='Borrar todo';delete b.dataset.c2},2500)}}};
+function setPin(on){const b=$('fpin');b.classList.toggle('on',on);b.textContent=on?'★':'☆'}
+function favPop(){const L=C.filter(x=>favs.has(x.k));$('favpop').innerHTML=L.length?L.map(x=>`<button data-k="${esc(x.k)}" class="${cur&&cur.k===x.k?'on':''}">${esc(x.name)}<small>${esc(x.ap==='EMTA'?'LEZM':x.ap)} · ${esc(SRCL[x.src]||x.src)}</small></button>`).join(''):'<div class="e">Aún no tienes favoritas. Abre una carta y toca ☆ para añadirla.</div>'}
+$('favbtn').onclick=e=>{e.stopPropagation();const p=$('favpop');if(p.hidden){favPop();p.hidden=false}else p.hidden=true};
+$('favpop').onclick=e=>{const b=e.target.closest('[data-k]');if(b){open(b.dataset.k);$('favpop').hidden=true}};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#favpop,#favbtn'))$('favpop').hidden=true});
 $('back').onclick=()=>$('app').classList.remove('open');
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('rot').onclick=()=>{T.r=(T.r+90)%360;fit()};$('fit').onclick=fit;
 $('night').onclick=()=>{$('view').classList.toggle('night');$('night').classList.toggle('on')};
-$('fpin').onclick=()=>{if(!cur)return;favs.has(cur.k)?favs.delete(cur.k):favs.add(cur.k);save();$('fpin').classList.toggle('on',favs.has(cur.k));list()};
+$('fpin').onclick=()=>{if(!cur)return;favs.has(cur.k)?favs.delete(cur.k):favs.add(cur.k);save();setPin(favs.has(cur.k));list()};
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
