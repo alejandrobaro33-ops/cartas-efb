@@ -236,6 +236,13 @@ function list(){
 }
 function histHtml(){if(!HIST.length)return '';return '<div class="grp">Historial de cambios del AIP</div>'+HIST.map(h=>`<div class="it" style="display:block;cursor:default"><b>${esc(h.date)} <span>· ${esc(h.aip)}</span></b><span>${h.changes.map(esc).join('<br>')}</span></div>`).join('')}
 const order=['Aeródromo','Llegada','Salida','Aproximación','VOR','VOR/DME','Otras'];
+function cleanName(n){
+  const AIPN={ADC:'Plano de aeródromo',AOC:'Obstáculos de aeródromo',PDC:'Plano de estacionamiento',PATC:'Terreno de aproximación de precisión',SID:'Salidas SID',STAR:'Llegadas STAR',VAC:'Aproximación visual'};
+  let m=n.match(/^(ADC|AOC|PDC|PATC|SID|STAR|VAC|IAC)\s*(\d+)(?:\s·\s(.*))?$/);
+  if(m){const[,c,i,rest]=m;if(c==='IAC')return rest||('Aproximación '+i);const base=AIPN[c]+(c==='VAC'&&i!=='1'?' ('+i+')':'');return rest?base+' · '+rest:base}
+  n=n.replace(/^AD 2\s·\s/,'').replace(/^\d{1,2}-\d{1,2}[A-Z]{0,2}\s·\s/,'');
+  return n.replace(/\b(VOR|ILS|LOC|TACAN|NDB)\s+\1\b/g,'$1');
+}
 function sortC(){C.sort((a,b)=>Object.keys(AP).indexOf(a.ap)-Object.keys(AP).indexOf(b.ap)||order.indexOf(a.cat)-order.indexOf(b.cat)||SORD.indexOf(a.src)-SORD.indexOf(b.src)||(a.ord||a.o)-(b.ord||b.o))}
 /* visor */
 const img=$('chart'),stage=$('stage'),cw=$('cw'),ov=$('ov'),ink=$('ink');
@@ -468,7 +475,7 @@ DBP.then(d=>[d.data,d.mine]).then(([d,m])=>{
   const a=d.aip.map((x,i)=>Object.assign({},x,{k:'a:'+x.img,o:i}));
   const g=(d.removed||[]).map((x,i)=>Object.assign({},x,{k:'r:'+x.img+i,o:1000+i,gone:true}));
   const mm=m.map(x=>Object.assign({},x,{k:'m:'+x.p,o:x.p}));
-  C=[...a,...g,...mm];sortC();
+  C=[...a,...g,...mm];C.forEach(x=>x.name=cleanName(x.name));sortC();
   {const A0=Date.UTC(2026,0,22),D=864e5*28,cyc=t=>A0+Math.floor((t-A0)/D)*D,fd=t=>{const d=new Date(t);return String(d.getUTCDate()).padStart(2,'0')+'-'+['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'][d.getUTCMonth()]+'-'+String(d.getUTCFullYear()).slice(2)};
    const copy=window.OFFDATE?Date.parse(window.OFFDATE+'T00:00:00Z'):null,ref=copy||Date.now(),next=cyc(ref)+D,now=Date.now();
    $('aipst').innerHTML=`AIP ENAIRE: <b>${esc(META.aip_actualizado)}</b><span>· ${copy?'copia offline del '+esc(window.OFFDATE.split('-').reverse().join('-')):'revisado '+esc(META.last_check)} · próximo AIRAC ${fd(next)}</span>`;
