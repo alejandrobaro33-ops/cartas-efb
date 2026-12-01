@@ -95,6 +95,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #hbox .tools button{padding:6px 10px;border-radius:8px;background:#1d2a38;color:var(--ink);min-height:36px}
 #hint{position:absolute;inset:0;z-index:1;display:grid;place-items:center;color:var(--mut);text-align:center;padding:30px}
 #back{display:none}
+.route{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px 12px 6px}
+.rt{display:flex;align-items:center;gap:8px;text-align:left;padding:8px 10px;border-radius:12px;background:#1d2a38;min-height:56px;border:2px solid transparent}
+.rt.on{border-color:var(--acc);background:#13324f}.rt .l{font-size:10.5px;color:var(--mut);font-weight:700;letter-spacing:.04em;display:block}
+.rt b{font-size:18px;display:block;line-height:1.1}.rt small{display:block;color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.rt .dd{margin-left:auto;width:34px;height:34px;border-radius:9px;background:#24384d;display:grid;place-items:center;flex:none}
+#pick{position:fixed;inset:0;z-index:30;background:rgba(5,10,16,.7);display:grid;place-items:start center;padding:6vh 12px}
+#pick .box{width:min(520px,100%);max-height:84vh;display:flex;flex-direction:column;background:var(--pane);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#pick .hd{display:flex;gap:8px;padding:10px;border-bottom:1px solid var(--line)}#pick input{flex:1;font-size:17px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0f1822;color:var(--ink)}
+#pick .ls{overflow:auto}#pick .ls button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:12px 14px;border-bottom:1px solid #1c2836;min-height:52px}
+#pick .ls b{width:52px;font-size:15px}#pick .ls span{flex:1}#pick .ls small{color:var(--mut)}
+.it .fo{display:flex;gap:4px}.it .fo button{width:38px;height:38px;border-radius:8px;background:#1d2a38}
+.num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--fav);color:#04121f;font-size:12px;font-weight:800;margin-right:6px}
+#addfl.on{background:var(--fav);color:#04121f}
 #app.nomenu{grid-template-columns:1fr}#app.nomenu #side{display:none}
 #ink{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 #pal{position:absolute;left:50%;transform:translateX(-50%);top:66px;z-index:4;display:flex;gap:6px;align-items:center;background:rgba(17,27,38,.96);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
@@ -112,7 +125,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <body>
 <div id="app">
   <aside id="side">
-    <div class="aps" id="aps"></div>
+    <div id="route"></div><div class="aps" id="aps"></div>
     <div id="sideScroll">
       <div class="aipst" id="aipst">Cargando…</div>
       <div id="warn"></div>
@@ -151,6 +164,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <button class="ib" id="night" aria-label="Modo noche">Noche</button>
       <button class="ib" id="fpin" aria-label="Marcar como favorita">☆</button>
       <button class="ib" id="favbtn" aria-label="Abrir favoritas">★ Fav</button>
+      <button class="ib" id="addfl" aria-label="Añadir a mi vuelo">✈+</button>
     </div>
     <div id="toast" hidden style="position:absolute;left:50%;top:72px;transform:translateX(-50%);z-index:6;background:rgba(17,27,38,.96);border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-weight:600"></div><div id="favpop" hidden></div><div id="pal" hidden><button class="sw on" data-c="#e5262a" style="background:#e5262a"></button><button class="sw" data-c="#1f6fe5" style="background:#1f6fe5"></button><button class="sw" data-c="#17a34a" style="background:#17a34a"></button><button class="sw" data-c="#111" style="background:#111"></button><button class="t" data-w="1">Fino</button><button class="t" data-w="2">Grueso</button><button class="t" id="inkErase">Goma</button><button class="t" id="inkUndo">Deshacer</button><button class="t" id="inkClr">Borrar todo</button></div><div id="stage"><div id="hint">Elige un aeropuerto y una carta.<br>Pellizca para hacer zoom, arrastra para moverla y toca dos veces para acercar.</div><div id="cw" hidden><img id="chart" alt=""><svg id="ov"></svg><svg id="ink"></svg></div></div>
     <div id="hbox" hidden style="display:none!important">
@@ -165,6 +179,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     </div>
 </div>
   </main>
+<div id="pick" hidden><div class="box"><div class="hd"><input id="pq" type="search" placeholder="Buscar aeródromo (OACI o nombre)" autocomplete="off"><button class="ib" id="pclose">✕</button></div><div class="ls" id="pls"></div></div></div>
 </div>
 <div id="lock" style="position:fixed;inset:0;z-index:50;background:#0f1720;display:grid;place-items:center;padding:24px">
 <form id="lf" style="width:min(360px,100%);display:grid;gap:12px;text-align:center">
@@ -199,7 +214,7 @@ function startSW(){if(!('serviceWorker' in navigator))return;const sy=document.g
 </script>
 <script>
 {
-const AP={FAV:'Favoritas',LESA:'Salamanca',LEVD:'Valladolid',LELN:'León',LEGT:'Getafe',EMTA:'Fichas LEZM',CHG:'Cambios AIP'};
+let AP={FAV:'Favoritas',FLT:'Mi vuelo',CHG:'Cambios AIP',EMTA:'Fichas LEZM'};const SPECIAL=['FAV','FLT','CHG','EMTA'];let APN={};
 const CATS=['Todas','Aeródromo','Llegada','Salida','Aproximación','Otras'];
 const SRCL={'Todas':'Todas','AIP ENAIRE':'AIP ENAIRE','CECAF (SP AF)':'CECAF','Jeppesen':'Jeppesen','Cartas locales EMTA':'Locales EMTA','EMTA':'EMTA'};
 const SORD=['AIP ENAIRE','CECAF (SP AF)','Jeppesen','Cartas locales EMTA','EMTA'];
@@ -207,13 +222,16 @@ const $=id=>document.getElementById(id);
 const SRC=p=>(window.IMGS&&IMGS[p])||p;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let FLIGHT=store.get('ef2_flight',[]);const saveFl=()=>store.set('ef2_flight',FLIGHT);
 let C=[],META={},HIST=[],st=Object.assign({ap:'LESA',cat:'Todas',src:'Todas',q:''},store.get('ef2_st',{})),favs=new Set(store.get('ef2_fav',[])),cur=null,shown=[];
-const save=()=>{store.set('ef2_st',{ap:st.ap,cat:st.cat,src:st.src});store.set('ef2_fav',[...favs])};
+const save=()=>{store.set('ef2_st',{ap:st.ap,cat:st.cat,src:st.src,dep:st.dep,arr:st.arr});store.set('ef2_fav',[...favs])};
 const dm=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'';
 const badge=x=>x.mark?`<em class="bdg b-${esc(x.mark)}">${esc(x.mark)} ${esc(dm(x.mark_date))}</em>`:'';
-const inAp=x=>st.ap==='FAV'?favs.has(x.k):st.ap==='CHG'?!!x.mark:x.ap===st.ap;
+const inAp=x=>st.ap==='FAV'?favs.has(x.k):st.ap==='FLT'?FLIGHT.includes(x.k):st.ap==='CHG'?!!x.mark:x.ap===st.ap;
 function chips(){
-  $('aps').innerHTML=Object.keys(AP).map(k=>{const dot=(k!=='FAV'&&k!=='CHG'&&C.some(x=>x.ap===k&&x.mark))||(k==='CHG'&&C.some(x=>x.mark));return `<button class="ap${st.ap===k?' on':''}" data-ap="${k}">${k==='FAV'?'★':k==='CHG'?'⚑':k}<small>${AP[k]}</small>${dot?'<i></i>':''}</button>`}).join('');
+  const rb=(leg,lab)=>{const ic=st[leg];return `<button class="rt${st.ap===ic&&ic?' on':''}" data-leg="${leg}"><span><span class="l">${lab}</span><b>${esc(ic||'— — — —')}</b><small>${esc(ic?(APN[ic]||AP[ic]||''):'Elegir aeródromo')}</small></span><span class="dd" data-pick="${leg}">▾</span></button>`};
+  $('route').innerHTML=`<div class="route">${rb('dep','SALIDA')}${rb('arr','LLEGADA')}</div>`;
+  $('aps').innerHTML=[...SPECIAL,'ALL'].map(k=>k==='ALL'?`<button class="ap" data-pickall="1">Otro<small>aeródromo</small></button>`:k).filter(k=>typeof k!=='string'||k.startsWith('<')||true).map(k=>{if(typeof k==='string'&&k.startsWith('<'))return k;const dot=(k!=='FAV'&&k!=='CHG'&&C.some(x=>x.ap===k&&x.mark))||(k==='CHG'&&C.some(x=>x.mark));return `<button class="ap${st.ap===k?' on':''}" data-ap="${k}">${k==='FAV'?'★':k==='CHG'?'⚑':k==='FLT'?'✈ '+(FLIGHT.length||''):k==='EMTA'?'LEZM':k}<small>${AP[k]}</small>${dot?'<i></i>':''}</button>`}).join('')+(SPECIAL.includes(st.ap)||st.ap===st.dep||st.ap===st.arr?'':`<button class="ap on" data-ap="${esc(st.ap)}">${esc(st.ap)}<small>${esc(APN[st.ap]||'')}</small></button>`);
   $('tabs').innerHTML=(st.ap==='EMTA'?['Todas','VOR','VOR/DME']:CATS).map(c=>`<button class="tab${st.cat===c?' on':''}" data-cat="${c}">${c}</button>`).join('');
   const have=new Set(C.filter(inAp).map(x=>x.src));const avail=['Todas',...SORD.filter(s=>have.has(s))];
   if(!avail.includes(st.src))st.src='Todas';
@@ -224,6 +242,8 @@ function chips(){
 }
 function list(){
   const q=st.q.trim().toLowerCase();
+  if(st.ap==='FLT'){shown=FLIGHT.map(k=>C.find(x=>x.k===k)).filter(Boolean);
+    $('list').innerHTML=shown.length?shown.map((x,i)=>`<div class="it${cur&&cur.k===x.k?' on':''}" data-k="${esc(x.k)}" role="button" tabindex="0"><img loading="lazy" src="${SRC(x.th)}" alt=""><div><b><span class="num">${i+1}</span>${esc(x.name)}</b><span>${esc(x.ap==='EMTA'?'LEZM':x.ap)} · ${esc(SRCL[x.src]||x.src)}</span></div><div class="fo"><button data-up="${i}" aria-label="Subir">▲</button><button data-dn="${i}" aria-label="Bajar">▼</button><button data-rm="${i}" aria-label="Quitar">✕</button></div></div>`).join(''):'<div class="empty">Tu vuelo está vacío. Abre una carta y toca <b>✈+</b> para añadirla. Aquí quedan en orden y pasas de una a otra deslizando la carta o con ◀ ▶.</div>';return}
   shown=C.filter(x=>inAp(x)&&(st.cat==='Todas'||x.cat===st.cat)&&(st.src==='Todas'||x.src===st.src)&&(!q||(x.name+' '+x.ap+' '+x.cat+' '+x.src).toLowerCase().includes(q)));
   if(!shown.length){$('list').innerHTML=`<div class="empty">${st.ap==='FAV'?'Aún no tienes favoritas: toca la estrella de una carta.':st.ap==='CHG'?'Sin cambios en el AIP en los últimos 28 días.':'No hay cartas con este filtro.'}</div>`+histHtml();return}
   let html='',g='';
@@ -264,7 +284,7 @@ function fit(){
   if(img.naturalHeight>img.naturalWidth*1.9)T.s=Math.min(W/w,1)*.98;
   T.x=(W-w*T.s)/2;T.y=Math.max((H-h*T.s)/2,0);
   if(T.r===90)T.x+=img.naturalHeight*T.s; if(T.r===180){T.x+=img.naturalWidth*T.s;T.y+=img.naturalHeight*T.s} if(T.r===270)T.y+=img.naturalWidth*T.s;
-  apply();
+  T.fs=T.s;apply();
 }
 function open(k){
   const x=C.find(c=>c.k===k);if(!x||x.gone)return;cur=x;
@@ -275,7 +295,7 @@ function open(k){
   setPin(favs.has(k));
   $('app').classList.add('open');
   document.querySelectorAll('.it').forEach(e=>e.classList.toggle('on',e.dataset.k===k));
-  store.set('ef2_last',k);
+  store.set('ef2_last',k);flBtn();
 }
 function step(d){if(!cur)return;const s=shown.filter(x=>!x.gone);if(!s.length)return;let i=s.findIndex(x=>x.k===cur.k);i=(i+d+s.length)%s.length;open(s[i].k)}
 const pts=new Map();let last=null,lastTap=0;
@@ -289,7 +309,7 @@ stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p
   else if(pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
     if(last){const k=d/last.d;const r=stage.getBoundingClientRect();const px=cx-r.left,py=cy-r.top;T.x=px-(px-T.x)*k+(cx-last.cx);T.y=py-(py-T.y)*k+(cy-last.cy);T.s*=k;apply()}
     last={d,cx,cy}}});
-const up=e=>{if(erasing&&pts.size===1){erasing=false;inkSave()}if(pts.size===1)penDown=false;if(stroke&&pts.size===1){if(stroke.p.length>1){(INK[cur.k]=INK[cur.k]||[]).push(stroke);inkSave()}stroke=null;inkDraw()}if(e.type==='pointerup'&&down&&pts.size===1&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8&&Date.now()-down.t<500)tapAt(e.clientX,e.clientY);pts.delete(e.pointerId);last=null;if(!pts.size)down=null};stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+const up=e=>{if(e.type==='pointerup'&&down&&pts.size===1&&!penDown&&!stroke&&!erasing){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.abs(dx)>90&&Math.abs(dy)<70&&Date.now()-down.t<450&&T.s<=(T.fs||T.s)*1.08){step(dx<0?1:-1);pts.delete(e.pointerId);last=null;down=null;return}}if(erasing&&pts.size===1){erasing=false;inkSave()}if(pts.size===1)penDown=false;if(stroke&&pts.size===1){if(stroke.p.length>1){(INK[cur.k]=INK[cur.k]||[]).push(stroke);inkSave()}stroke=null;inkDraw()}if(e.type==='pointerup'&&down&&pts.size===1&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8&&Date.now()-down.t<500)tapAt(e.clientX,e.clientY);pts.delete(e.pointerId);last=null;if(!pts.size)down=null};stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 stage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,T.s*(e.deltaY<0?1.15:1/1.15))},{passive:false});
 function zoomAt(cx,cy,ns){const r=stage.getBoundingClientRect();const px=cx-r.left,py=cy-r.top,k=ns/T.s;T.x=px-(px-T.x)*k;T.y=py-(py-T.y)*k;T.s=ns;apply()}
 
@@ -441,11 +461,11 @@ $('hold').addEventListener('toggle',()=>store.set('ef2_holdopen',$('hold').open)
 holdDraw();
 
 /* eventos */
-$('aps').onclick=e=>{const b=e.target.closest('[data-ap]');if(!b)return;st.ap=b.dataset.ap;st.cat='Todas';save();chips();list()};
+$('aps').onclick=e=>{if(e.target.closest('[data-pickall]')){pickOpen(null);return}const b=e.target.closest('[data-ap]');if(!b)return;st.ap=b.dataset.ap;st.cat='Todas';save();chips();list()};
 $('tabs').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;st.cat=b.dataset.cat;save();chips();list()};
 $('srcs').onclick=e=>{const b=e.target.closest('[data-src]');if(!b)return;st.src=b.dataset.src;save();chips();list()};
 $('q').oninput=e=>{st.q=e.target.value;list()};
-$('list').onclick=e=>{const pin=e.target.closest('[data-pin]');if(pin){const k=pin.dataset.pin;favs.has(k)?favs.delete(k):favs.add(k);save();list();if(cur&&cur.k===k)setPin(favs.has(k));return}
+$('list').onclick=e=>{const fu=e.target.closest('[data-up],[data-dn],[data-rm]');if(fu){const i=+(fu.dataset.up??fu.dataset.dn??fu.dataset.rm);if(fu.dataset.rm!=null)FLIGHT.splice(i,1);else{const j=fu.dataset.up!=null?i-1:i+1;if(j>=0&&j<FLIGHT.length)[FLIGHT[i],FLIGHT[j]]=[FLIGHT[j],FLIGHT[i]]}saveFl();chips();list();return}const pin=e.target.closest('[data-pin]');if(pin){const k=pin.dataset.pin;favs.has(k)?favs.delete(k):favs.add(k);save();list();if(cur&&cur.k===k)setPin(favs.has(k));return}
   const it=e.target.closest('[data-k]');if(it)open(it.dataset.k)};
 $('menu').onclick=()=>{const a=$('app');a.classList.toggle('nomenu');$('menu').classList.toggle('on',a.classList.contains('nomenu'));store.set('ef2_nomenu',a.classList.contains('nomenu'));setTimeout(()=>{if(cur)fit()},60)};
 if(store.get('ef2_nomenu',false)){$('app').classList.add('nomenu');$('menu').classList.add('on')}
@@ -460,6 +480,22 @@ function favPop(){const L=C.filter(x=>favs.has(x.k));$('favpop').innerHTML=L.len
 $('favbtn').onclick=e=>{e.stopPropagation();const p=$('favpop');if(p.hidden){favPop();p.hidden=false}else p.hidden=true};
 $('favpop').onclick=e=>{const b=e.target.closest('[data-k]');if(b){open(b.dataset.k);$('favpop').hidden=true}};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#favpop,#favbtn'))$('favpop').hidden=true});
+
+function preselect(leg,ic){const L=C.filter(x=>x.ap===ic&&!x.gone);const pref=leg==='dep'?['Salida','Aeródromo']:['Llegada','Aproximación'];
+  for(const c of pref){const srcs=['CECAF (SP AF)','AIP ENAIRE','Jeppesen'];for(const sr of srcs){const x=L.find(y=>y.cat===c&&y.src===sr);if(x)return{c,x}}const x=L.find(y=>y.cat===c);if(x)return{c,x}}return L[0]?{c:'Todas',x:L[0]}:null}
+function setLeg(leg,ic){st[leg]=ic;st.ap=ic;st.src='Todas';const ps=preselect(leg,ic);st.cat=ps?ps.c:'Todas';save();chips();list();if(ps)open(ps.x.k)}
+let pickLeg=null;
+function pickOpen(leg){pickLeg=leg;$('pick').hidden=false;$('pq').value='';pickList();setTimeout(()=>$('pq').focus(),50)}
+function pickList(){const q=$('pq').value.trim().toLowerCase();const cnt={};C.forEach(x=>{if(!SPECIAL.includes(x.ap))cnt[x.ap]=(cnt[x.ap]||0)+1});
+  const L=Object.keys(cnt).sort().filter(k=>!q||k.toLowerCase().includes(q)||(APN[k]||'').toLowerCase().includes(q));
+  $('pls').innerHTML=L.map(k=>`<button data-ic="${esc(k)}"><b>${esc(k)}</b><span>${esc(APN[k]||'')}</span><small>${cnt[k]} cartas</small></button>`).join('')||'<div class="empty">Sin resultados</div>'}
+$('pq').oninput=pickList;$('pclose').onclick=()=>$('pick').hidden=true;
+$('pick').onclick=e=>{if(e.target.id==='pick'){$('pick').hidden=true;return}const b=e.target.closest('[data-ic]');if(!b)return;$('pick').hidden=true;
+  if(pickLeg==='dep'||pickLeg==='arr')setLeg(pickLeg,b.dataset.ic);else{st.ap=b.dataset.ic;st.cat='Todas';save();chips();list()}};
+$('route').onclick=e=>{const d=e.target.closest('[data-pick]');if(d){pickOpen(d.dataset.pick);return}const b=e.target.closest('[data-leg]');if(!b)return;const leg=b.dataset.leg,ic=st[leg];
+  if(!ic){pickOpen(leg);return}if(st.ap===ic){pickOpen(leg);return}st.ap=ic;const ps=preselect(leg,ic);st.cat=ps?ps.c:'Todas';save();chips();list();if(ps)open(ps.x.k)};
+function flBtn(){const on=cur&&FLIGHT.includes(cur.k);$('addfl').classList.toggle('on',!!on);$('addfl').textContent=on?'✈✓':'✈+'}
+$('addfl').onclick=()=>{if(!cur)return;const i=FLIGHT.indexOf(cur.k);if(i>=0)FLIGHT.splice(i,1);else FLIGHT.push(cur.k);saveFl();flBtn();chips();list()};
 $('back').onclick=()=>$('app').classList.remove('open');
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('rot').onclick=()=>{T.r=(T.r+90)%360;fit()};$('fit').onclick=fit;
@@ -470,12 +506,12 @@ document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(
 document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
 let lastTouchEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouchEnd<300&&!e.target.closest('#stage'))e.preventDefault();lastTouchEnd=n},{passive:false});
 const ro=new ResizeObserver(()=>{if(cur)fit()});ro.observe(stage);
-DBP.then(d=>[d.data,d.mine]).then(([d,m])=>{
+DBP.then(d=>[d.data,d.mine]).then(([d,m])=>d.airports?[d,m]:fetch('airports.json').then(r=>r.json()).catch(()=>({})).then(a=>{d.airports=a;return [d,m]})).then(([d,m])=>{
   META=d.meta||{};HIST=d.history||[];
   const a=d.aip.map((x,i)=>Object.assign({},x,{k:'a:'+x.img,o:i}));
   const g=(d.removed||[]).map((x,i)=>Object.assign({},x,{k:'r:'+x.img+i,o:1000+i,gone:true}));
   const mm=m.map(x=>Object.assign({},x,{k:'m:'+x.p,o:x.p}));
-  C=[...a,...g,...mm];C.forEach(x=>x.name=cleanName(x.name));sortC();
+  C=[...a,...g,...mm];C.forEach(x=>x.name=cleanName(x.name));APN=Object.assign({LESA:'SALAMANCA/MATACÁN',LEVD:'VALLADOLID',LELN:'LEÓN',LEGT:'MADRID/GETAFE'},d.airports||{});Object.keys(APN).sort().forEach(k=>{if(!AP[k])AP[k]=APN[k]});if(!st.dep)st.dep='LEBZ';if(!st.arr)st.arr='LESA';sortC();
   {const A0=Date.UTC(2026,0,22),D=864e5*28,cyc=t=>A0+Math.floor((t-A0)/D)*D,fd=t=>{const d=new Date(t);return String(d.getUTCDate()).padStart(2,'0')+'-'+['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'][d.getUTCMonth()]+'-'+String(d.getUTCFullYear()).slice(2)};
    const copy=window.OFFDATE?Date.parse(window.OFFDATE+'T00:00:00Z'):null,ref=copy||Date.now(),next=cyc(ref)+D,now=Date.now();
    $('aipst').innerHTML=`AIP ENAIRE: <b>${esc(META.aip_actualizado)}</b><span>· ${copy?'copia offline del '+esc(window.OFFDATE.split('-').reverse().join('-')):'revisado '+esc(META.last_check)} · próximo AIRAC ${fd(next)}</span>`;
