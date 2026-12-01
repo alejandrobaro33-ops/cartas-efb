@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cartas"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0f1720">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Cartas LESA · LEVD · LELN · LEGT</title>
+<style>
+/* VOICE: herramienta de cabina, sobria y rápida
+   IDEA: el panel de cartas de una EFB (tipo ForeFlight)
+   PICTURE: la propia carta, grande, a la derecha de la lista; diagrama de espera en el desplegable
+   COLOUR and TYPE: noche de cabina #0f1720, azul instrumento #3aa0ff, ámbar #ffb84d; Inter
+   LAYOUT: barra de aeropuertos, desplegable de espera, pestañas por tipo, lista con miniaturas, visor */
+:root{color-scheme:dark;--bg:#0f1720;--pane:#16212d;--line:#243344;--ink:#e8eef5;--mut:#8ea0b4;--acc:#3aa0ff;--fav:#ffb84d;--dir:#2fbf71;--gota:#3aa0ff;--par:#c77dff;--upd:#ffb84d;--new:#2fbf71;--ret:#ff5c5c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,-apple-system,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#app{display:grid;grid-template-columns:minmax(300px,390px) 1fr;grid-template-rows:minmax(0,1fr);height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#side{min-height:0;overflow:hidden;display:flex;flex-direction:column;background:var(--pane);border-right:1px solid var(--line);height:100%}
+#sideScroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.aps,.tabs{scrollbar-width:none}.aps::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
+.aps{display:flex;gap:6px;padding:12px 12px 8px;overflow-x:auto}
+.ap{flex:none;padding:8px 12px;border-radius:10px;background:#1d2a38;font-weight:600;letter-spacing:.02em;min-height:44px;position:relative}
+.ap small{display:block;font-weight:400;color:var(--mut);font-size:11px}
+.ap.on{background:var(--acc);color:#04121f}.ap.on small{color:#0b2a46}
+.ap i{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--upd)}
+.aipst{margin:0 12px 8px;font-size:12px;color:var(--mut);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.aipst b{color:var(--ink);font-weight:600}
+.warn{margin:0 12px 8px;padding:8px 10px;border-radius:9px;background:#2b2210;border:1px solid #5a4415;color:#ffd894;font-size:12.5px}
+/* desplegable espera */
+.hold{margin:0 12px 10px;border:1px solid var(--line);border-radius:12px;background:#111b26}
+.hold>summary{list-style:none;cursor:pointer;padding:11px 12px;font-weight:600;display:flex;align-items:center;gap:8px;min-height:44px}
+.hold>summary::-webkit-details-marker{display:none}
+.hold>summary::after{content:'▾';margin-left:auto;color:var(--mut);transition:transform .2s}
+.hold[open]>summary::after{transform:rotate(180deg)}
+.hold>summary span{font-weight:400;color:var(--mut);font-size:12px}
+.hbody{padding:0 12px 12px}
+.hrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.hrow label{font-size:11.5px;color:var(--mut);display:block;margin-bottom:3px}
+.hrow input{width:100%;font-size:16px;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:#0f1822;color:var(--ink);font-variant-numeric:tabular-nums}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:8px}
+.seg button{flex:1;padding:9px 6px;min-height:42px;color:var(--mut);font-weight:600}
+.seg button.on{background:var(--acc);color:#04121f}
+#hsvg{display:block;width:100%;height:auto;background:#0b1118;border-radius:10px}
+.hres{margin-top:8px;padding:10px;border-radius:10px;background:#16212d;border-left:4px solid var(--mut);font-size:13.5px}
+.hres b{font-size:16px;display:block;margin-bottom:2px}
+.legend{display:grid;gap:4px;margin-top:8px;font-size:12.5px}
+.legend div{display:flex;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+.legend i{width:12px;height:12px;border-radius:3px;flex:none}
+.note{font-size:11px;color:var(--mut);margin-top:6px}
+.srch{margin:4px 12px 8px;display:flex}
+.srch input{flex:1;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0f1822;color:var(--ink)}
+.tabs{display:flex;gap:4px;padding:0 12px 8px;overflow-x:auto}
+.tab{flex:none;padding:7px 11px;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-size:13px;min-height:36px}
+.tab.on{color:var(--ink);border-color:var(--acc);background:#13324f}
+.srcs{display:flex;gap:4px;padding:0 12px 10px;flex-wrap:wrap}
+.src{padding:5px 10px;border-radius:7px;font-size:12px;background:#1d2a38;color:var(--mut);min-height:32px}
+.src.on{background:#24384d;color:var(--ink)}
+#list{padding-bottom:20px}
+.grp{position:sticky;top:0;background:#111b26;color:var(--mut);font-size:12px;font-weight:600;padding:6px 14px;border-block:1px solid var(--line);z-index:1}
+.it{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid #1c2836;width:100%;text-align:left;cursor:pointer}
+.it.on{background:#13324f}
+.it.gone{opacity:.55;cursor:default}.it.gone b{text-decoration:line-through}
+.it img{width:52px;height:66px;object-fit:cover;object-position:top;border-radius:4px;background:#fff}
+.it b{display:block;font-weight:600;font-size:14px}
+.it span{color:var(--mut);font-size:12px}
+.bdg{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;color:#04121f;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.b-ACTUALIZADA{background:var(--upd)}.b-NUEVA{background:var(--new)}.b-RETIRADA{background:var(--ret);color:#fff}
+.pin{width:44px;height:44px;display:grid;place-items:center;color:#4b5d72;font-size:20px}
+.pin.on{color:var(--fav)}
+.empty{padding:30px 16px;color:var(--mut)}
+#view{position:relative;height:100%;overflow:hidden;background:#0b1118}
+#bar{position:absolute;inset:0 0 auto 0;display:flex;align-items:center;gap:6px;padding:8px 10px;background:rgba(15,23,32,.92);border-bottom:1px solid var(--line);z-index:3}
+#ttl{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ttl small{color:var(--mut);font-weight:400;margin-left:8px}
+.ib{min-width:44px;height:44px;border-radius:10px;background:#1d2a38;padding:0 10px;font-size:14px;display:inline-grid;place-items:center;color:var(--ink);text-decoration:none}
+.ib.on{background:var(--acc);color:#04121f}
+#stage{position:absolute;inset:60px 0 0 0;touch-action:none;overflow:hidden}
+#cw{position:absolute;left:0;top:0;transform-origin:0 0}
+#chart{display:block;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.6);user-select:none;-webkit-user-drag:none}
+#ov{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+#view.night #chart{filter:invert(.92) hue-rotate(180deg)}
+#hbox{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;max-width:560px;margin:0 auto;background:rgba(17,27,38,.96);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#hbox .r{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+#hbox label{font-size:11px;color:var(--mut);display:block;margin-bottom:2px}
+#hbox input[type=number]{width:84px;font-size:16px;padding:8px;border-radius:8px;border:1px solid var(--line);background:#0f1822;color:var(--ink)}
+#hbox .seg{margin:0;flex:1;min-width:150px}
+#hbox .msg{font-size:13px;margin-top:8px}#hbox .msg b{display:block;font-size:15px}
+#hbox .tools{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12px;color:var(--mut)}
+#hbox .tools input{flex:1}
+#hbox .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}#hbox .chip{padding:8px 12px;border-radius:999px;background:#1d2a38;font-size:13px;font-weight:600;min-height:40px}#hbox .chip.on{background:var(--fav);color:#04121f}#hbox .hdgw input{width:110px!important;font-size:22px!important;font-weight:700;border-color:var(--fav)!important}#bMark.on{background:var(--acc);color:#04121f}
+#hbox .tools button{padding:6px 10px;border-radius:8px;background:#1d2a38;color:var(--ink);min-height:36px}
+#hint{position:absolute;inset:0;z-index:1;display:grid;place-items:center;color:var(--mut);text-align:center;padding:30px}
+#back{display:none}
+@media(max-width:820px){#app{grid-template-columns:1fr}#view{position:fixed;inset:0;display:none;z-index:5}#app.open #view{display:block}#back{display:inline-grid}}
+@media(max-width:520px){#bar .ib{min-width:40px;padding:0 7px}#rot{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="aps" id="aps"></div>
+    <div id="sideScroll">
+      <div class="aipst" id="aipst">Cargando…</div>
+      <div id="warn"></div>
+      <details class="hold" id="hold" style="display:none">
+        <summary>✈ Entrada en espera <span>directa · gota · falsa</span></summary>
+        <div class="hbody">
+          <div class="hrow">
+            <div><label for="hIn">Rumbo de acercamiento (inbound)</label><input id="hIn" type="number" inputmode="numeric" min="1" max="360" value="210"></div>
+            <div><label for="hHdg">Mi HDG al fijo (opcional)</label><input id="hHdg" type="number" inputmode="numeric" min="1" max="360" placeholder="—"></div>
+          </div>
+          <div class="seg" id="hTurn"><button data-t="R" class="on">Virajes a derechas</button><button data-t="L">Virajes a izquierdas</button></div>
+          <svg id="hsvg" viewBox="0 0 360 360" role="img" aria-label="Diagrama de entrada en espera"></svg>
+          <div class="hres" id="hres"></div>
+          <div class="legend" id="hleg"></div>
+          <div class="note">Sectores ICAO (Doc 8168) con ±5° de flexibilidad en los límites. El diagrama va orientado con el rumbo de acercamiento hacia arriba; la flecha N marca el norte. Gota con 30° respecto al alejamiento.</div>
+        </div>
+      </details>
+      <div class="srch"><input id="q" type="search" placeholder="Buscar carta (ILS 21, SID, 10-9…)" autocomplete="off"></div>
+      <div class="tabs" id="tabs"></div>
+      <div class="srcs" id="srcs"></div>
+      <div id="list"><div class="empty">Cargando cartas…</div></div>
+    </div>
+  </aside>
+  <main id="view">
+    <div id="bar">
+      <button class="ib" id="back" aria-label="Volver a la lista">‹ Lista</button>
+      <div id="ttl">Selecciona una carta</div>
+      
+      <button class="ib" id="prev" aria-label="Carta anterior">◀</button>
+      <button class="ib" id="next" aria-label="Carta siguiente">▶</button>
+      <button class="ib" id="rot" aria-label="Girar">⟳</button>
+      <button class="ib" id="hbtn" aria-label="Espera en la carta">Espera</button>
+      <button class="ib" id="fit" aria-label="Ajustar">Ajustar</button>
+      <button class="ib" id="night" aria-label="Modo noche">Noche</button>
+      <button class="ib" id="fpin" aria-label="Favorita">★</button>
+    </div>
+    <div id="toast" hidden style="position:absolute;left:50%;top:72px;transform:translateX(-50%);z-index:6;background:rgba(17,27,38,.96);border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-weight:600"></div><div id="stage"><div id="hint">Elige un aeropuerto y una carta.<br>Pellizca para hacer zoom, arrastra para moverla y toca dos veces para acercar.</div><div id="cw" hidden><img id="chart" alt=""><svg id="ov"></svg></div></div>
+    <div id="hbox" hidden style="display:none!important">
+      <div class="chips" id="bChips"></div>
+      <div class="r">
+        <div class="hdgw"><label for="bHdg">Mi HDG</label><input id="bHdg" type="number" inputmode="numeric" min="1" max="360" placeholder="HDG"></div>
+        <div><label for="bIn">Inbound</label><input id="bIn" type="number" inputmode="numeric" min="1" max="360"></div>
+        <div class="seg" id="bTurn"><button data-t="R">Dcha</button><button data-t="L">Izda</button></div>
+      </div>
+      <div class="msg" id="bmsg"></div>
+      <div class="tools"><button id="bMark">✚ Marcar espera</button><span>Tamaño</span><input id="bSize" type="range" min="0.4" max="2.5" step="0.05" value="1"><button id="bDel">Quitar</button><button id="bClose">✕</button></div>
+    </div>
+</div>
+  </main>
+</div>
+<div id="lock" style="position:fixed;inset:0;z-index:50;background:#0f1720;display:grid;place-items:center;padding:24px">
+<form id="lf" style="width:min(360px,100%);display:grid;gap:12px;text-align:center">
+<img src="icon-192.png" alt="" style="width:84px;height:84px;margin:0 auto;border-radius:20px">
+<b style="font-size:20px">Cartas EFB</b><span id="lmsg" style="color:#8ea0b4;font-size:14px">Introduce la contraseña (solo la primera vez).</span>
+<input id="lpw" type="password" autocomplete="current-password" placeholder="Contraseña" style="font-size:18px;padding:12px;border-radius:10px;border:1px solid #243344;background:#0b1118;color:#e8eef5">
+<button style="padding:12px;border-radius:10px;background:#3aa0ff;color:#04121f;font-weight:700;min-height:48px">Entrar</button></form></div>
+<div id="sync" hidden style="position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:rgba(17,27,38,.96);border:1px solid #243344;padding:9px 14px;border-radius:10px;font-size:13px;font-weight:600"></div>
+<script>
+const SALT=fetch('salt.json').then(r=>r.json());
+const idb=()=>new Promise((ok,ko)=>{const q=indexedDB.open('efbk',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)});
+const kget=async()=>{try{const d=await idb();return await new Promise(ok=>{const r=d.transaction('k').objectStore('k').get('key');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})}catch(e){return null}};
+const kput=async k=>{try{const d=await idb();d.transaction('k','readwrite').objectStore('k').put(k,'key')}catch(e){}};
+async function derive(pw){const s=await SALT;const hex=s.salt.match(/../g).map(h=>parseInt(h,16));const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:new Uint8Array(hex),iterations:s.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt'])}
+let KEY=null,MAPF={};
+async function dec(url){const b=new Uint8Array(await (await fetch(url)).arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},KEY,b.slice(12))}
+window.IMGS={};
+async function ensureImg(p){if(IMGS[p])return IMGS[p];const buf=await dec(MAPF[p]);return IMGS[p]=URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}))}
+let DBres;const DBP=new Promise(r=>DBres=r);
+async function unlock(k){KEY=k;const db=JSON.parse(new TextDecoder().decode(await dec('db.bin')));MAPF=db.map;
+ const th=Object.keys(MAPF).filter(p=>p.includes('th/'));await Promise.all(th.map(p=>ensureImg(p).catch(()=>{})));
+ document.getElementById('lock').remove();DBres(db);startSW()}
+(async()=>{const k=await kget();if(k){try{await unlock(k);return}catch(e){}}document.getElementById('lpw').focus()})();
+document.getElementById('lf').onsubmit=async e=>{e.preventDefault();const m=document.getElementById('lmsg');m.textContent='Comprobando…';
+ try{const k=await derive(document.getElementById('lpw').value);await unlock(k);kput(k)}catch(err){m.textContent='Contraseña incorrecta';m.style.color='#ff5c5c'}};
+function startSW(){if(!('serviceWorker' in navigator))return;const sy=document.getElementById('sync');
+ navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{if(navigator.onLine){sy.hidden=false;sy.textContent='Comprobando actualizaciones…';r.active.postMessage('sync')}});
+ navigator.serviceWorker.addEventListener('message',e=>{const m=e.data;if(m.t==='p'){sy.hidden=false;sy.textContent=`Guardando cartas para usar sin internet… ${m.i}/${m.n}`}
+  if(m.t==='done'){const old=localStorage.getItem('efbv');localStorage.setItem('efbv',m.v);if(old&&old!==m.v){sy.textContent='Cartas actualizadas · toca para recargar';sy.onclick=()=>location.reload()}else{sy.textContent='Todo guardado para usar sin internet ✓';setTimeout(()=>sy.hidden=true,2500)}}
+  if(m.t==='err'){sy.textContent='Sin conexión: usando las cartas guardadas';setTimeout(()=>sy.hidden=true,2500)}})}
+</script>
+<script>
+{
+const AP={LESA:'Salamanca',LEVD:'Valladolid',LELN:'León',LEGT:'Getafe',EMTA:'Fichas LEZM',CHG:'Cambios AIP',FAV:'Favoritas'};
+const CATS=['Todas','Aeródromo','Llegada','Salida','Aproximación','Otras'];
+const SRCL={'Todas':'Todas','AIP ENAIRE':'AIP ENAIRE','CECAF (SP AF)':'CECAF','Jeppesen':'Jeppesen','Cartas locales EMTA':'Locales EMTA','EMTA':'EMTA'};
+const SORD=['AIP ENAIRE','CECAF (SP AF)','Jeppesen','Cartas locales EMTA','EMTA'];
+const $=id=>document.getElementById(id);
+const SRC=p=>(window.IMGS&&IMGS[p])||p;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let C=[],META={},HIST=[],st=Object.assign({ap:'LESA',cat:'Todas',src:'Todas',q:''},store.get('ef2_st',{})),favs=new Set(store.get('ef2_fav',[])),cur=null,shown=[];
+const save=()=>{store.set('ef2_st',{ap:st.ap,cat:st.cat,src:st.src});store.set('ef2_fav',[...favs])};
+const dm=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'';
+const badge=x=>x.mark?`<em class="bdg b-${esc(x.mark)}">${esc(x.mark)} ${esc(dm(x.mark_date))}</em>`:'';
+const inAp=x=>st.ap==='FAV'?favs.has(x.k):st.ap==='CHG'?!!x.mark:x.ap===st.ap;
+function chips(){
+  $('aps').innerHTML=Object.keys(AP).map(k=>{const dot=(k!=='FAV'&&k!=='CHG'&&C.some(x=>x.ap===k&&x.mark))||(k==='CHG'&&C.some(x=>x.mark));return `<button class="ap${st.ap===k?' on':''}" data-ap="${k}">${k==='FAV'?'★':k==='CHG'?'⚑':k}<small>${AP[k]}</small>${dot?'<i></i>':''}</button>`}).join('');
+  $('tabs').innerHTML=(st.ap==='EMTA'?['Todas','VOR','VOR/DME']:CATS).map(c=>`<button class="tab${st.cat===c?' on':''}" data-cat="${c}">${c}</button>`).join('');
+  const have=new Set(C.filter(inAp).map(x=>x.src));const avail=['Todas',...SORD.filter(s=>have.has(s))];
+  if(!avail.includes(st.src))st.src='Todas';
+  $('srcs').innerHTML=avail.map(s=>`<button class="src${st.src===s?' on':''}" data-src="${esc(s)}">${esc(SRCL[s]||s)}</button>`).join('');
+  const n=C.filter(x=>x.ap===st.ap&&x.mark&&x.src==='AIP ENAIRE').length;
+  const hasMine=C.some(x=>x.ap===st.ap&&x.src!=='AIP ENAIRE');
+  $('warn').innerHTML=n&&hasMine?`<div class="warn">⚠ ${n} carta(s) del AIP de ${esc(st.ap)} han cambiado desde que cargaste tus cartas (${esc(META.mine_loaded)}). Revisa tus CECAF / Jeppesen equivalentes.</div>`:'';
+}
+function list(){
+  const q=st.q.trim().toLowerCase();
+  shown=C.filter(x=>inAp(x)&&(st.cat==='Todas'||x.cat===st.cat)&&(st.src==='Todas'||x.src===st.src)&&(!q||(x.name+' '+x.ap+' '+x.cat+' '+x.src).toLowerCase().includes(q)));
+  if(!shown.length){$('list').innerHTML=`<div class="empty">${st.ap==='FAV'?'Aún no tienes favoritas: toca la estrella de una carta.':st.ap==='CHG'?'Sin cambios en el AIP en los últimos 28 días.':'No hay cartas con este filtro.'}</div>`+histHtml();return}
+  let html='',g='';
+  for(const x of shown){
+    const gg=(st.ap==='FAV'||st.ap==='CHG'?x.ap+' · ':'')+x.cat;
+    if(gg!==g){g=gg;html+=`<div class="grp">${esc(g)}</div>`}
+    html+=`<div class="it${cur&&cur.k===x.k?' on':''}${x.gone?' gone':''}" data-k="${esc(x.k)}" role="button" tabindex="0"><img loading="lazy" src="${SRC(x.th)}" alt=""><div><b>${esc(x.name)}${badge(x)}</b><span>${esc(x.ap==='EMTA'?'LEZM Zamora':x.ap)} · ${esc(SRCL[x.src]||x.src)}</span></div>${x.gone?'<span></span>':`<button class="pin${favs.has(x.k)?' on':''}" data-pin="${esc(x.k)}" aria-label="Favorita">★</button>`}</div>`;
+  }
+  $('list').innerHTML=html+(st.ap==='CHG'?histHtml():'');
+}
+function histHtml(){if(!HIST.length)return '';return '<div class="grp">Historial de cambios del AIP</div>'+HIST.map(h=>`<div class="it" style="display:block;cursor:default"><b>${esc(h.date)} <span>· ${esc(h.aip)}</span></b><span>${h.changes.map(esc).join('<br>')}</span></div>`).join('')}
+const order=['Aeródromo','Llegada','Salida','Aproximación','VOR','VOR/DME','Otras'];
+function sortC(){C.sort((a,b)=>Object.keys(AP).indexOf(a.ap)-Object.keys(AP).indexOf(b.ap)||order.indexOf(a.cat)-order.indexOf(b.cat)||SORD.indexOf(a.src)-SORD.indexOf(b.src)||(a.ord||a.o)-(b.ord||b.o))}
+/* visor */
+const img=$('chart'),stage=$('stage'),cw=$('cw'),ov=$('ov');let T={s:1,x:0,y:0,r:0};
+function apply(){cw.style.transform=`translate(${T.x}px,${T.y}px) scale(${T.s}) rotate(${T.r}deg)`}
+function dims(){const rot=T.r%180!==0;return rot?[img.naturalHeight,img.naturalWidth]:[img.naturalWidth,img.naturalHeight]}
+function fit(){
+  if(!img.naturalWidth)return;const W=stage.clientWidth,H=stage.clientHeight;const [w,h]=dims();
+  T.s=Math.min(W/w,H/h)*.98;
+  if(img.naturalHeight>img.naturalWidth*1.9)T.s=Math.min(W/w,1)*.98;
+  T.x=(W-w*T.s)/2;T.y=Math.max((H-h*T.s)/2,0);
+  if(T.r===90)T.x+=img.naturalHeight*T.s; if(T.r===180){T.x+=img.naturalWidth*T.s;T.y+=img.naturalHeight*T.s} if(T.r===270)T.y+=img.naturalWidth*T.s;
+  apply();
+}
+function open(k){
+  const x=C.find(c=>c.k===k);if(!x||x.gone)return;cur=x;
+  $('hint').hidden=true;cw.hidden=false;T.r=0;
+  img.onload=()=>{ov.setAttribute('width',img.naturalWidth);ov.setAttribute('height',img.naturalHeight);ov.setAttribute('viewBox',`0 0 ${img.naturalWidth} ${img.naturalHeight}`);img.style.width=img.naturalWidth+'px';img.style.height=img.naturalHeight+'px';fit();loadHold()};ensureImg(x.img).then(u=>{if(cur===x)img.src=u});
+  $('ttl').innerHTML=`${esc(x.name)}${badge(x)}<small>${esc(x.ap==='EMTA'?'LEZM Zamora':x.ap)} · ${esc(SRCL[x.src]||x.src)}</small>`;
+  
+  $('fpin').classList.toggle('on',favs.has(k));
+  $('app').classList.add('open');
+  document.querySelectorAll('.it').forEach(e=>e.classList.toggle('on',e.dataset.k===k));
+  store.set('ef2_last',k);
+}
+function step(d){if(!cur)return;const s=shown.filter(x=>!x.gone);if(!s.length)return;let i=s.findIndex(x=>x.k===cur.k);i=(i+d+s.length)%s.length;open(s[i].k)}
+const pts=new Map();let last=null,lastTap=0;
+let down=null;
+stage.addEventListener('pointerdown',e=>{down=pts.size===0?{x:e.clientX,y:e.clientY,t:Date.now()}:null;stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});last=null;
+  if(pts.size===1){const now=Date.now();if(now-lastTap<300&&!mark){zoomAt(e.clientX,e.clientY,T.s*2.2)}lastTap=now}});
+stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const prev=pts.get(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===1){T.x+=e.clientX-prev.x;T.y+=e.clientY-prev.y;apply()}
+  else if(pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
+    if(last){const k=d/last.d;const r=stage.getBoundingClientRect();const px=cx-r.left,py=cy-r.top;T.x=px-(px-T.x)*k+(cx-last.cx);T.y=py-(py-T.y)*k+(cy-last.cy);T.s*=k;apply()}
+    last={d,cx,cy}}});
+const up=e=>{if(e.type==='pointerup'&&down&&pts.size===1&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8&&Date.now()-down.t<500)tapAt(e.clientX,e.clientY);pts.delete(e.pointerId);last=null;if(!pts.size)down=null};stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+stage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,T.s*(e.deltaY<0?1.15:1/1.15))},{passive:false});
+function zoomAt(cx,cy,ns){const r=stage.getBoundingClientRect();const px=cx-r.left,py=cy-r.top,k=ns/T.s;T.x=px-(px-T.x)*k;T.y=py-(py-T.y)*k;T.s=ns;apply()}
+
+/* ===== Entrada en espera ===== */
+const H=Object.assign({inb:210,turn:'R',hdg:''},store.get('ef2_hold',{}));
+let HOLDS=store.get('ef2_holds',{}),placing=false;
+const n360=a=>{a=((Math.round(a)%360)+360)%360;return a===0?360:a};
+const f3=a=>String(n360(a)).padStart(3,'0')+'°';
+const nrm=a=>((a%360)+540)%360-180;
+const COL={D:'#2fbf71',G:'#3aa0ff',P:'#c77dff'};
+const NAME={D:'DIRECTA',G:'GOTA',P:'PARALELA (FALSA)'};
+function sectors(c,t){return t==='R'?{D:[c-70,c+110],G:[c+110,c+180],P:[c+180,c+290]}:{D:[c-110,c+70],P:[c+70,c+180],G:[c+180,c+250]}}
+function entryFor(c,t,h){const d=nrm(h-c);if(t==='R')return d>=-70&&d<=110?'D':d>110?'G':'P';return d>=-110&&d<=70?'D':d<-110?'G':'P'}
+/* Dibuja el diagrama. ov=false: panel (rumbo de acercamiento arriba). ov=true: sobre la carta, norte arriba, centrado en (0,0). */
+function holdSVG(c,t,hdgv,ovl,noPat){
+  const R=t==='R'?1:-1,S=sectors(c,t),off=ovl?0:-c;
+  const cx=ovl?0:180,cy=ovl?0:150,Rs=118,Rl=136;
+  const P=(ang,r)=>[cx+r*Math.sin(ang*Math.PI/180),cy-r*Math.cos(ang*Math.PI/180)];
+  const hp=hd=>hd+180+off;
+  const halo=ovl?' stroke="#0b1118" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round"':'';
+  const TX=(x,y,txt,a)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle"${halo} ${ovl?a.replace(/font-size="([\d.]+)"/,(m,v)=>`font-size="${v*1.8}"`):a}>${txt}</text>`;
+  const myE=hdgv!==''&&+hdgv>0?entryFor(c,t,+hdgv):null;
+  let s='';
+  for(const k of ['D','G','P']){
+    const [h1,h2]=S[k],a1=hp(h1),a2=hp(h2),span=((a2-a1)%360+360)%360;
+    const [x1,y1]=P(a1,Rs),[x2,y2]=P(a2,Rs);
+    const op=ovl?(myE&&myE!==k?.06:.16):(myE&&myE!==k?.10:.22);
+    s+=`<path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${Rs},${Rs} 0 ${span>180?1:0} 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${COL[k]}" fill-opacity="${op}"/>`;
+    const [ax1,ay1]=P(a1+1.5,Rs+4),[ax2,ay2]=P(a2-1.5,Rs+4);
+    s+=`<path d="M${ax1.toFixed(1)},${ay1.toFixed(1)} A${Rs+4},${Rs+4} 0 ${span>180?1:0} 1 ${ax2.toFixed(1)},${ay2.toFixed(1)}" fill="none" stroke="${COL[k]}" stroke-width="${myE===k?7:5}" stroke-linecap="round"/>`;
+    const mid=a1+span/2;const [lx,ly]=P(mid,ovl?Rs+30:Rs-34);
+    s+=TX(lx,ly-6,k==='P'?'FALSA':NAME[k],`font-size="11" font-weight="700" fill="${COL[k]}"`)+TX(lx,ly+8,ovl?`(${f3(h1)}–${f3(h2)})`:`HDG ${f3(h1)}–${f3(h2)}`,`font-size="11.5" font-weight="700" fill="${ovl?'#fff':'#e8eef5'}"`);
+  }
+  for(const b of [...new Set(Object.values(S).flat().map(n360))]){const a=hp(b);const [x,y]=P(a,Rs+6),[xl,yl]=P(a,Rl+(ovl?2:10));
+    s+=ovl?`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#0b1118" stroke-width="2.2"/>`:`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#8ea0b4" stroke-width="1" stroke-dasharray="3 3"/>`;
+    if(!ovl)s+=TX(xl,yl+4,f3(b),`font-size="11" font-weight="700" fill="${ovl?'#ffb84d':'#e8eef5'}"`);}
+  // circuito: se dibuja en ejes "rumbo arriba" y se gira si va sobre la carta
+  const r=26,L=70,x0=cx,xo=cx+R*2*r,rot=ovl?c:0,pc=ovl?'#0b1118':'#e8eef5';
+  let g=`<path d="M${x0},${cy+L} L${x0},${cy} A${r},${r} 0 0 ${R>0?1:0} ${xo},${cy} L${xo},${cy+L} A${r},${r} 0 0 ${R>0?1:0} ${x0},${cy+L}" fill="none" stroke="${pc}" stroke-width="2.4"/>`;
+  g+=`<path d="M${x0-5},${cy+L/2+6} L${x0},${cy+L/2-4} L${x0+5},${cy+L/2+6}" fill="none" stroke="${pc}" stroke-width="2.4"/>`;
+  if(myE==='G'){const [ex,ey]=[cx+R*L*1.05*Math.sin(30*Math.PI/180),cy+L*1.05*Math.cos(30*Math.PI/180)];
+    g+=`<path d="M${cx},${cy} L${ex.toFixed(1)},${ey.toFixed(1)} Q${(ex+R*30).toFixed(1)},${(ey+40).toFixed(1)} ${cx},${cy+L*.75}" fill="none" stroke="${COL.G}" stroke-width="2.4" stroke-dasharray="6 4"/>`;}
+  if(myE==='P'){const xa=cx-R*10;g+=`<path d="M${cx},${cy} L${xa},${cy+L} C${xa-R*30},${cy+L+50} ${cx+R*60},${cy+L+20} ${cx},${cy}" fill="none" stroke="${COL.P}" stroke-width="2.4" stroke-dasharray="6 4"/>`;}
+  if(!noPat)s+=`<g transform="rotate(${rot} ${cx} ${cy})">${g}</g>`;
+  // etiquetas INB/OUT (sin girar el texto)
+  const lab=(dx,dy,txt)=>{const a=Math.atan2(dx,-dy)*180/Math.PI+rot,d=Math.hypot(dx,dy);const [x,y]=P(a,d);return TX(x,y+4,txt,`font-size="11" font-weight="600" fill="${ovl?'#fff':'#8ea0b4'}"`)};
+  if(!noPat)s+=lab(-R*24,L*.5,`INB ${f3(c)}`)+lab(R*(2*r+26),L*.5,`OUT ${f3(c+180)}`);
+  if(!noPat)s+=`<path d="M${cx},${cy-7} L${cx+6},${cy+4} L${cx-6},${cy+4} Z" fill="#ffb84d" stroke="#0b1118" stroke-width="1"/>`;
+  if(myE){const h=+hdgv,a=hp(h);const [px,py]=P(a,Rs-8),[qx,qy]=P(a,Rs-48);
+    s+=`<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${qx.toFixed(1)}" y2="${qy.toFixed(1)}" stroke="#ffb84d" stroke-width="3"/><g transform="translate(${qx.toFixed(1)},${qy.toFixed(1)}) rotate(${h+off})"><path d="M0,-10 L8,8 L0,3 L-8,8 Z" fill="#ffb84d" stroke="#0b1118" stroke-width="1"/></g>`;}
+  if(!ovl){const na=-c;const [nx,ny]=P(na,165),[nx2,ny2]=P(na,150);
+    s+=`<line x1="${nx2.toFixed(1)}" y1="${ny2.toFixed(1)}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#8ea0b4" stroke-width="1.5"/><text x="${nx.toFixed(1)}" y="${(ny+4).toFixed(1)}" font-size="10" fill="#8ea0b4" text-anchor="middle" dx="${Math.sin(na*Math.PI/180)>0?8:-8}">N</text>`;
+    s+=`<text x="180" y="352" text-anchor="middle" font-size="10.5" fill="#8ea0b4">Arco = HDG con el que llegas al fijo · virajes a ${t==='R'?'DERECHAS':'IZQUIERDAS'}</text>`;}
+  return {svg:s,myE};
+}
+function resultHtml(c,t,hdgv,myE){
+  const R=t==='R'?1:-1,side=t==='R'?'derecha':'izquierda',opp=t==='R'?'izquierda':'derecha',B=x=>`<strong>${x}</strong>`;
+  const txt={D:`Al pasar el fijo, vira a la ${B(side)} y sigue el circuito: alejamiento ${f3(c+180)}.`,
+    G:`Al pasar el fijo, pon rumbo ${B(f3(c+180-R*30))} (alejamiento ${R>0?'−':'+'}30°) 1 min (1½ min por encima de FL140), vira a la ${side} e intercepta el acercamiento ${f3(c)}.`,
+    P:`Al pasar el fijo, pon rumbo de alejamiento ${B(f3(c+180))} por el lado no protegido 1 min, vira a la ${opp} (más de 180°) hacia el lado de la espera e intercepta el acercamiento ${f3(c)} o vuelve al fijo.`};
+  return myE?`<b style="color:${COL[myE]}">Con HDG ${f3(+hdgv)}: ${NAME[myE]}</b>${txt[myE]}`:`<b>Introduce tu HDG</b>para ver qué entrada te toca y su trayectoria.`;
+}
+function holdDraw(){
+  const c=n360(+H.inb||360),t=H.turn,S=sectors(c,t),R=t==='R'?1:-1;
+  const {svg,myE}=holdSVG(c,t,H.hdg,false);
+  $('hsvg').innerHTML=svg;
+  const e=$('hres');e.style.borderLeftColor=myE?COL[myE]:'#8ea0b4';e.innerHTML=resultHtml(c,t,H.hdg,myE);
+  $('hleg').innerHTML=['D','G','P'].map(k=>`<div><i style="background:${COL[k]}"></i><span><b style="color:${COL[k]}">${NAME[k]}</b> · HDG ${f3(S[k][0])} → ${f3(S[k][1])}${k==='G'?` · rumbo gota ${f3(c+180-R*30)}`:k==='P'?` · rumbo ${f3(c+180)}`:''}</span></div>`).join('');
+  // sincroniza la caja del visor
+  if(document.activeElement!==$('bIn'))$('bIn').value=H.inb;
+  if(document.activeElement!==$('bHdg'))$('bHdg').value=H.hdg;
+  if(document.activeElement!==$('hIn'))$('hIn').value=H.inb;
+  if(document.activeElement!==$('hHdg'))$('hHdg').value=H.hdg;
+  document.querySelectorAll('#hTurn button,#bTurn button').forEach(b=>b.classList.toggle('on',b.dataset.t===H.turn));
+  store.set('ef2_hold',H);
+  drawOverlay();
+}
+let PRE={},sel=0,mark=null; // mark: null | {step,fix,from}
+const holdsOf=k=>[...(PRE[k]||[]).map(h=>Object.assign({pre:1},h)),...(HOLDS[k]?[Object.assign({fix:'Mi espera'},HOLDS[k])]:[])];
+const tL=t=>t==='R'?'DCHA':'IZDA';
+function chipsHold(){
+  if(!cur){$('bChips').innerHTML='';return}
+  const L=holdsOf(cur.k);
+  $('bChips').innerHTML=L.map((h,i)=>`<button class="chip${i===sel?' on':''}" data-i="${i}">${esc(h.fix)} · ${f3(h.inb)} · ${tL(h.turn)}</button>`).join('');
+}
+let showHold=store.get('ef2_show',false);
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
+function drawOverlay(){
+  $('hbtn').classList.toggle('on',showHold);
+  if(!cur||!img.naturalWidth||!showHold){ov.innerHTML='';return}
+  const W=img.naturalWidth,Hh=img.naturalHeight,L=holdsOf(cur.k);let s='';
+  L.forEach(h=>{
+    const c=n360(h.inb);
+    if(h.sx!=null){const tr=traced(h,W,Hh,c);const k=Math.max(tr.Lp*1.25,Math.min(W,Hh)*.12)/118;
+      s+=`<g transform="translate(${(h.x*W).toFixed(1)},${(h.y*Hh).toFixed(1)}) scale(${k.toFixed(3)})">${holdSVG(c,h.turn,'',true,true).svg}</g>`+tr.s;}
+    else{const k=Math.min(W,Hh)*0.2/118;s+=`<g transform="translate(${(h.x*W).toFixed(1)},${(h.y*Hh).toFixed(1)}) scale(${k.toFixed(3)})">${holdSVG(c,h.turn,'',true).svg}</g>`;}
+  });
+  ov.innerHTML=s;
+}
+function traced(h,W,Hh,c){
+  const F={x:h.x*W,y:h.y*Hh},S0={x:h.sx*W,y:h.sy*Hh},O={x:h.ox*W,y:h.oy*Hh};
+  const Lp=Math.hypot(F.x-S0.x,F.y-S0.y)||1,ra=c*Math.PI/180,dx=Math.sin(ra),dy=-Math.cos(ra),ux=dx*Lp,uy=dy*Lp,S={x:F.x-ux,y:F.y-uy};
+  let nx=-dy,ny=dx;const dd=(O.x-F.x)*nx+(O.y-F.y)*ny;if(dd<0){nx=-nx;ny=-ny}
+  const w=Math.max(Math.abs(dd),Lp*.15),r=w/2,sw=h.turn==='R'?1:0;
+  const F2={x:F.x+nx*w,y:F.y+ny*w},S2={x:S.x+nx*w,y:S.y+ny*w};
+  const u=Math.min(W,Hh)/1000,st=(c,wd,ex='')=>`fill="none" stroke="${c}" stroke-width="${wd*u}" stroke-linecap="round" ${ex}`;
+  const halo=`stroke="#0b1118" stroke-width="${5*u}" paint-order="stroke" stroke-linejoin="round"`;
+  const fs=24*u, ang=Math.atan2(dy,dx)*180/Math.PI;
+  const txt=(x,y,t,col)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${fs}" font-weight="800" fill="${col}" text-anchor="middle" ${halo}>${t}</text>`;
+  let s='';
+  s+=`<path d="M${S2.x},${S2.y} A${r},${r} 0 0 ${sw} ${S.x},${S.y}" ${st('#ffffff',3.5,'stroke-opacity=".9"')}/><path d="M${F.x},${F.y} A${r},${r} 0 0 ${sw} ${F2.x},${F2.y}" ${st('#ffffff',3.5,'stroke-opacity=".9"')}/>`;
+  s+=`<line x1="${S.x}" y1="${S.y}" x2="${F.x}" y2="${F.y}" ${st('#0b1118',10)}/><line x1="${S.x}" y1="${S.y}" x2="${F.x}" y2="${F.y}" ${st('#2fbf71',6)}/>`;
+  s+=`<line x1="${F2.x}" y1="${F2.y}" x2="${S2.x}" y2="${S2.y}" ${st('#0b1118',10)}/><line x1="${F2.x}" y1="${F2.y}" x2="${S2.x}" y2="${S2.y}" ${st('#ffb84d',6,`stroke-dasharray="${14*u} ${9*u}"`)}/>`;
+  const ar=(x,y,a,col)=>`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${a})"><path d="M${9*u},0 L${-8*u},${-8*u} L${-4*u},0 L${-8*u},${8*u} Z" fill="${col}" stroke="#0b1118" stroke-width="${1.5*u}"/></g>`;
+  s+=ar(S.x+ux*.6,S.y+uy*.6,ang,'#2fbf71')+ar(F2.x-ux*.6,F2.y-uy*.6,ang+180,'#ffb84d');
+  const off=Math.max(w*.5,22*u)+fs*.4;
+  s+=txt(S.x+ux*.35-nx*off,S.y+uy*.35-ny*off+fs*.35,`INB ${f3(c)}`,'#2fbf71');
+  s+=txt(S2.x+ux*.35+nx*off,S2.y+uy*.35+ny*off+fs*.35,`OUT ${f3(c+180)}`,'#ffb84d');
+  s+=`<path d="M${F.x},${F.y-11*u} L${F.x+10*u},${F.y+7*u} L${F.x-10*u},${F.y+7*u} Z" fill="#ff3ea5" stroke="#0b1118" stroke-width="${2*u}"/>`;
+  s+=txt(F.x,F.y+16*u+fs,esc(h.fix),'#ff3ea5');
+  return {s,Lp};
+}
+function pickHold(i){if(!cur)return;const L=holdsOf(cur.k);if(!L[i])return;sel=i;H.inb=L[i].inb;H.turn=L[i].turn;chipsHold();holdDraw()}
+function loadHold(){drawOverlay()}
+function tapAt(clx,cly){
+  if(!mark||!cur)return;
+  const r=stage.getBoundingClientRect();const m=new DOMMatrix(getComputedStyle(cw).transform).inverse();
+  const p=m.transformPoint(new DOMPoint(clx-r.left,cly-r.top));
+  if(p.x<0||p.y<0||p.x>img.naturalWidth||p.y>img.naturalHeight)return;
+  const q={x:p.x/img.naturalWidth,y:p.y/img.naturalHeight},W=img.naturalWidth,Hh=img.naturalHeight;
+  if(mark.step===0){mark.fix=q;mark.step=1}
+  else if(mark.step===1){mark.from=q;mark.step=2}
+  else{
+    const vx=(mark.fix.x-mark.from.x)*W,vy=(mark.fix.y-mark.from.y)*Hh,sx=(q.x-mark.fix.x)*W,sy=(q.y-mark.fix.y)*Hh;
+    const inb=n360(Math.atan2(vx,-vy)*180/Math.PI),turn=(vx*sy-vy*sx)>0?'R':'L';
+    HOLDS[cur.k]={x:mark.fix.x,y:mark.fix.y,sx:mark.from.x,sy:mark.from.y,ox:q.x,oy:q.y,inb,turn,size:1};store.set('ef2_holds',HOLDS);
+    mark=null;$('bMark').classList.remove('on');
+    const L=holdsOf(cur.k);chipsHold();pickHold(L.length-1);return;
+  }
+  drawOverlay();
+}
+$('hbtn').onclick=()=>{showHold=!showHold;store.set('ef2_show',showHold);drawOverlay();if(showHold&&cur&&!holdsOf(cur.k).length)toast('Esta carta no tiene espera')};
+DBP.then(d=>d.holds).then(d=>{PRE=d;if(cur)loadHold()}).catch(()=>{});
+$('hIn').oninput=$('bIn').oninput=e=>{H.inb=e.target.value;holdDraw()};
+$('hHdg').oninput=$('bHdg').oninput=e=>{H.hdg=e.target.value;holdDraw()};
+$('hTurn').onclick=$('bTurn').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;H.turn=b.dataset.t;holdDraw()};
+$('hold').open=store.get('ef2_holdopen',false);
+$('hold').addEventListener('toggle',()=>store.set('ef2_holdopen',$('hold').open));
+holdDraw();
+
+/* eventos */
+$('aps').onclick=e=>{const b=e.target.closest('[data-ap]');if(!b)return;st.ap=b.dataset.ap;st.cat='Todas';save();chips();list()};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;st.cat=b.dataset.cat;save();chips();list()};
+$('srcs').onclick=e=>{const b=e.target.closest('[data-src]');if(!b)return;st.src=b.dataset.src;save();chips();list()};
+$('q').oninput=e=>{st.q=e.target.value;list()};
+$('list').onclick=e=>{const pin=e.target.closest('[data-pin]');if(pin){const k=pin.dataset.pin;favs.has(k)?favs.delete(k):favs.add(k);save();list();if(cur&&cur.k===k)$('fpin').classList.toggle('on',favs.has(k));return}
+  const it=e.target.closest('[data-k]');if(it)open(it.dataset.k)};
+$('back').onclick=()=>$('app').classList.remove('open');
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('rot').onclick=()=>{T.r=(T.r+90)%360;fit()};$('fit').onclick=fit;
+$('night').onclick=()=>{$('view').classList.toggle('night');$('night').classList.toggle('on')};
+$('fpin').onclick=()=>{if(!cur)return;favs.has(cur.k)?favs.delete(cur.k):favs.add(cur.k);save();$('fpin').classList.toggle('on',favs.has(cur.k));list()};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+const ro=new ResizeObserver(()=>{if(cur)fit()});ro.observe(stage);
+DBP.then(d=>[d.data,d.mine]).then(([d,m])=>{
+  META=d.meta||{};HIST=d.history||[];
+  const a=d.aip.map((x,i)=>Object.assign({},x,{k:'a:'+x.img,o:i}));
+  const g=(d.removed||[]).map((x,i)=>Object.assign({},x,{k:'r:'+x.img+i,o:1000+i,gone:true}));
+  const mm=m.map(x=>Object.assign({},x,{k:'m:'+x.p,o:x.p}));
+  C=[...a,...g,...mm];sortC();
+  {const A0=Date.UTC(2026,0,22),D=864e5*28,cyc=t=>A0+Math.floor((t-A0)/D)*D,fd=t=>{const d=new Date(t);return String(d.getUTCDate()).padStart(2,'0')+'-'+['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'][d.getUTCMonth()]+'-'+String(d.getUTCFullYear()).slice(2)};
+   const copy=window.OFFDATE?Date.parse(window.OFFDATE+'T00:00:00Z'):null,ref=copy||Date.now(),next=cyc(ref)+D,now=Date.now();
+   $('aipst').innerHTML=`AIP ENAIRE: <b>${esc(META.aip_actualizado)}</b><span>· ${copy?'copia offline del '+esc(window.OFFDATE.split('-').reverse().join('-')):'revisado '+esc(META.last_check)} · próximo AIRAC ${fd(next)}</span>`;
+   if(copy&&now>=next)$('warn').insertAdjacentHTML('beforebegin',`<div class="warn" style="background:#3a1214;border-color:#7a2a2e;color:#ffb3b3">⚠ Desde el ${fd(cyc(now))} hay un ciclo AIRAC nuevo posterior a esta copia. Puede haber cartas del AIP cambiadas: guarda el último archivo offline que te llegó o pídelo.</div>`);}
+  chips();list();const lp=store.get('ef2_last',null);if(lp&&C.some(x=>x.k===lp)&&innerWidth>820)open(lp);
+}).catch(()=>{$('list').innerHTML='<div class="empty">No se han podido cargar las cartas.</div>'});
+}
+</script>
+</body>
+</html>
