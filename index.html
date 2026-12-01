@@ -15,6 +15,7 @@
    LAYOUT: barra de aeropuertos, desplegable de espera, pestañas por tipo, lista con miniaturas, visor */
 :root{color-scheme:dark;--bg:#0f1720;--pane:#16212d;--line:#243344;--ink:#e8eef5;--mut:#8ea0b4;--acc:#3aa0ff;--fav:#ffb84d;--dir:#2fbf71;--gota:#3aa0ff;--par:#c77dff;--upd:#ffb84d;--new:#2fbf71;--ret:#ff5c5c}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,-apple-system,system-ui,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #app{display:grid;grid-template-columns:minmax(300px,390px) 1fr;grid-template-rows:minmax(0,1fr);height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -441,6 +442,9 @@ $('rot').onclick=()=>{T.r=(T.r+90)%360;fit()};$('fit').onclick=fit;
 $('night').onclick=()=>{$('view').classList.toggle('night');$('night').classList.toggle('on')};
 $('fpin').onclick=()=>{if(!cur)return;favs.has(cur.k)?favs.delete(cur.k):favs.add(cur.k);save();$('fpin').classList.toggle('on',favs.has(cur.k));list()};
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+let lastTouchEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouchEnd<300&&!e.target.closest('#stage'))e.preventDefault();lastTouchEnd=n},{passive:false});
 const ro=new ResizeObserver(()=>{if(cur)fit()});ro.observe(stage);
 DBP.then(d=>[d.data,d.mine]).then(([d,m])=>{
   META=d.meta||{};HIST=d.history||[];
