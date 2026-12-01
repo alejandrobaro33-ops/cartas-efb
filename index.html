@@ -162,7 +162,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <button class="ib" id="pen" aria-label="Lápiz">✏️</button>
       <button class="ib" id="fit" aria-label="Ajustar">Ajustar</button>
       <button class="ib" id="night" aria-label="Modo noche">Noche</button>
-      <button class="ib" id="fpin" aria-label="Marcar como favorita">☆</button>
+      <button class="ib" id="fpin" aria-label="Marcar como favorita" hidden style="display:none">☆</button>
       <button class="ib" id="favbtn" aria-label="Abrir favoritas">★ Fav</button>
       <button class="ib" id="addfl" aria-label="Añadir a mi vuelo">✈+</button>
     </div>
@@ -476,9 +476,9 @@ $('pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.datase
   if(b.id==='inkUndo'&&cur&&INK[cur.k]&&INK[cur.k].length){INK[cur.k].pop();inkSave();inkDraw()}
   if(b.id==='inkClr'&&cur&&INK[cur.k]){if(b.dataset.c2){delete INK[cur.k];inkSave();inkDraw();b.textContent='Borrar todo';delete b.dataset.c2}else{b.textContent='¿Seguro? Toca otra vez';b.dataset.c2=1;setTimeout(()=>{b.textContent='Borrar todo';delete b.dataset.c2},2500)}}};
 function setPin(on){const b=$('fpin');b.classList.toggle('on',on);b.textContent=on?'★':'☆'}
-function favPop(){const L=C.filter(x=>favs.has(x.k));$('favpop').innerHTML=L.length?L.map(x=>`<button data-k="${esc(x.k)}" class="${cur&&cur.k===x.k?'on':''}">${esc(x.name)}<small>${esc(x.ap==='EMTA'?'LEZM':x.ap)} · ${esc(SRCL[x.src]||x.src)}</small></button>`).join(''):'<div class="e">Aún no tienes favoritas. Abre una carta y toca ☆ para añadirla.</div>'}
+function favPop(){const L=C.filter(x=>favs.has(x.k));const tg=cur?`<button data-tog="1" style="color:var(--fav);font-weight:700;border-bottom:1px solid var(--line)">${favs.has(cur.k)?'★ Quitar esta carta de favoritas':'☆ Añadir esta carta a favoritas'}</button>`:'';$('favpop').innerHTML=tg+(L.length?L.map(x=>`<button data-k="${esc(x.k)}" class="${cur&&cur.k===x.k?'on':''}">${esc(x.name)}<small>${esc(x.ap==='EMTA'?'LEZM':x.ap)} · ${esc(SRCL[x.src]||x.src)}</small></button>`).join(''):'<div class="e">Aún no tienes favoritas. Abre una carta y pulsa «☆ Añadir esta carta» aquí arriba.</div>')}
 $('favbtn').onclick=e=>{e.stopPropagation();const p=$('favpop');if(p.hidden){favPop();p.hidden=false}else p.hidden=true};
-$('favpop').onclick=e=>{const b=e.target.closest('[data-k]');if(b){open(b.dataset.k);$('favpop').hidden=true}};
+$('favpop').onclick=e=>{if(e.target.closest('[data-tog]')&&cur){favs.has(cur.k)?favs.delete(cur.k):favs.add(cur.k);save();list();favPop();return}const b=e.target.closest('[data-k]');if(b){open(b.dataset.k);$('favpop').hidden=true}};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#favpop,#favbtn'))$('favpop').hidden=true});
 
 function preselect(leg,ic){const L=C.filter(x=>x.ap===ic&&!x.gone);const pref=leg==='dep'?['Salida','Aeródromo']:['Llegada','Aproximación'];
