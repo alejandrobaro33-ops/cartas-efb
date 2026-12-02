@@ -3,9 +3,11 @@ const BASE=new URL('./',self.registration.scope).pathname;const rel=u=>new URL(u
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});
 async function sync(){const r=await fetch('precache.json',{cache:'no-store'});const pc=await r.clone().json();
- const c=await caches.open('efb');const have=new Set((await c.keys()).map(q=>rel(q.url)));
+ const c=await caches.open('efb');let ov=null;try{const o=await c.match('precache.json');ov=o&&(await o.json()).v}catch(_){}
+ const have=new Set((await c.keys()).map(q=>rel(q.url)));const miss=pc.files.filter(f=>!have.has(f));
+ if(ov===pc.v&&!miss.length&&SHELL.every(s=>s==='./'||have.has(s))){post({t:'done',v:pc.v,same:1});return}
  for(const s of SHELL){const x=await fetch(s,{cache:'no-store'});if(x.ok)await c.put(s,x)}
- let i=0;for(const f of pc.files){if(!have.has(f)){const x=await fetch(f);if(x.ok)await c.put(f,x)}i++;if(i%25==0)post({t:'p',i,n:pc.files.length})}
+ let i=0;for(const f of miss){const x=await fetch(f);if(x.ok)await c.put(f,x);i++;if(i%10==0||i===miss.length)post({t:'p',i,n:miss.length})}
  const keep=new Set(pc.files);for(const q of await c.keys()){const k=rel(q.url);if((k.startsWith('b/')||(k.startsWith('aip/')&&k.endsWith('.jpg')))&&!keep.has(k))await c.delete(q)}
  await c.put('precache.json',r);post({t:'done',v:pc.v})}
 async function post(m){for(const cl of await self.clients.matchAll())cl.postMessage(m)}

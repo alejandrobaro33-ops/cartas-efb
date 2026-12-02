@@ -237,17 +237,20 @@ async function dec(url){const b=new Uint8Array(await (await fetch(url)).arrayBuf
 window.IMGS={};
 async function ensureImg(p){if(IMGS[p])return IMGS[p];if(!MAPF[p])return p;const buf=await dec(MAPF[p]);return IMGS[p]=URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}))}
 let DBres;const DBP=new Promise(r=>DBres=r);
-async function unlock(k){KEY=k;const db=JSON.parse(new TextDecoder().decode(await dec('db.bin')));MAPF=db.map;try{const a=await (await fetch('aip/data.json')).json();if(a&&a.aip)Object.assign(db.data,a)}catch(e){}
- const th=Object.keys(MAPF).filter(p=>p.includes('th/'));await Promise.all(th.map(p=>ensureImg(p).catch(()=>{})));
+async function unlock(k){KEY=k;const db=JSON.parse(new TextDecoder().decode(await dec('db.bin')));MAPF=db.map;window.MAPF_=MAPF;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}try{const a=await (await fetch('aip/data.json')).json();if(a&&a.aip)Object.assign(db.data,a)}catch(e){}
+ thumbsLazy();
  document.getElementById('lock').remove();DBres(db);startSW()}
+function thumbsLazy(){const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const im=e.target;io.unobserve(im);ensureImg(im.dataset.th).then(u=>{im.src=u}).catch(()=>{})}},{rootMargin:'400px'});
+ const scan=()=>document.querySelectorAll('img[data-th]').forEach(im=>{if(!im.src.startsWith('blob:')&&!im._o&&MAPF[im.dataset.th]){im._o=1;io.observe(im)}});
+ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan()}
 (async()=>{const k=await kget();if(k){try{await unlock(k);return}catch(e){}}document.getElementById('lpw').focus()})();
 document.getElementById('lf').onsubmit=async e=>{e.preventDefault();const m=document.getElementById('lmsg');m.textContent='Comprobando…';
  try{const k=await derive(document.getElementById('lpw').value);await unlock(k);kput(k)}catch(err){m.textContent='Contraseña incorrecta';m.style.color='#ff5c5c'}};
 function startSW(){if(!('serviceWorker' in navigator))return;const sy=document.getElementById('sync');
- navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{if(navigator.onLine){sy.hidden=false;sy.textContent='Comprobando actualizaciones…';r.active.postMessage('sync')}});
- navigator.serviceWorker.addEventListener('message',e=>{const m=e.data;if(m.t==='p'){sy.hidden=false;sy.textContent=`Guardando cartas para usar sin internet… ${m.i}/${m.n}`}
-  if(m.t==='done'){const old=localStorage.getItem('efbv');localStorage.setItem('efbv',m.v);if(old&&old!==m.v){sy.textContent='Cartas actualizadas ✓';sy.onclick=()=>location.reload();const go=()=>location.reload();if(document.hidden)document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()},{once:true});else setTimeout(()=>{const busy=document.querySelector('#pen.on,#rpan:not([hidden])');if(!busy)go();else document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()},{once:true})},1800)}else{sy.textContent='Todo guardado para usar sin internet ✓';setTimeout(()=>sy.hidden=true,2500)}}
-  if(m.t==='err'){sy.textContent='Sin conexión: usando las cartas guardadas';setTimeout(()=>sy.hidden=true,2500)}})}
+ navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{if(navigator.onLine)r.active.postMessage('sync')});
+ navigator.serviceWorker.addEventListener('message',e=>{const m=e.data;if(m.t==='p'){sy.hidden=false;sy._p=1;sy.textContent=`Descargando cartas nuevas… ${m.i}/${m.n}`}
+  if(m.t==='done'){const old=localStorage.getItem('efbv');localStorage.setItem('efbv',m.v);if(old&&old!==m.v){sy.textContent='Cartas actualizadas ✓';sy.onclick=()=>location.reload();const go=()=>location.reload();if(document.hidden)document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()},{once:true});else setTimeout(()=>{const busy=document.querySelector('#pen.on,#rpan:not([hidden])');if(!busy)go();else document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()},{once:true})},1800)}else if(sy._p){sy.textContent='Todo guardado para usar sin internet ✓';setTimeout(()=>sy.hidden=true,2500)}}
+  if(m.t==='err'){if(/quota/i.test(m.e)){sy.hidden=false;sy.textContent='El iPad no tiene espacio para guardar todas las cartas'}else if(sy._p){sy.textContent='Sin conexión: usando las cartas guardadas';setTimeout(()=>sy.hidden=true,2500)}}})}
 </script>
 <script>
 {
@@ -256,7 +259,7 @@ const CATS=['Todas','Aeródromo','Llegada','Salida','Aproximación','Otras'];
 const SRCL={'Todas':'Todas','AIP ENAIRE':'AIP ENAIRE','CECAF (SP AF)':'CECAF','Jeppesen':'Jeppesen','Cartas locales EMTA':'Locales EMTA','EMTA':'EMTA'};
 const SORD=['AIP ENAIRE','CECAF (SP AF)','Jeppesen','Cartas locales EMTA','EMTA'];
 const $=id=>document.getElementById(id);
-const SRC=p=>(window.IMGS&&IMGS[p])||p;
+const SRC=p=>(window.IMGS&&IMGS[p])||(window.MAPF_&&MAPF_[p]?'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7':p);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let FLIGHT=store.get('ef2_flight',[]);const saveFl=()=>store.set('ef2_flight',FLIGHT);
@@ -297,7 +300,7 @@ function qMatcher(q){
 function list(){
   const q=st.q.trim().toLowerCase();
   if(st.ap==='FLT'){shown=FLIGHT.map(k=>C.find(x=>x.k===k)).filter(Boolean);
-    $('list').innerHTML=shown.length?shown.map((x,i)=>`<div class="it${cur&&cur.k===x.k?' on':''}" data-k="${esc(x.k)}" role="button" tabindex="0"><img loading="lazy" src="${SRC(x.th)}" alt=""><div><b><span class="num">${i+1}</span>${esc(x.name)}</b><span>${esc(x.ap==='EMTA'?'LEZM':x.ap==='MAN'?'Manual del Piloto':x.ap==='ENR'?'Ruta IFR':x.ap)} · ${esc(SRCL[x.src]||x.src)}</span></div><div class="fo"><button data-up="${i}" aria-label="Subir">▲</button><button data-dn="${i}" aria-label="Bajar">▼</button><button data-rm="${i}" aria-label="Quitar">✕</button></div></div>`).join(''):'<div class="empty">Tu vuelo está vacío. Abre una carta y toca <b>✈+</b> para añadirla. Aquí quedan en orden y pasas de una a otra deslizando la carta o con ◀ ▶.</div>';return}
+    $('list').innerHTML=shown.length?shown.map((x,i)=>`<div class="it${cur&&cur.k===x.k?' on':''}" data-k="${esc(x.k)}" role="button" tabindex="0"><img src="${SRC(x.th)}" data-th="${esc(x.th)}" alt=""><div><b><span class="num">${i+1}</span>${esc(x.name)}</b><span>${esc(x.ap==='EMTA'?'LEZM':x.ap==='MAN'?'Manual del Piloto':x.ap==='ENR'?'Ruta IFR':x.ap)} · ${esc(SRCL[x.src]||x.src)}</span></div><div class="fo"><button data-up="${i}" aria-label="Subir">▲</button><button data-dn="${i}" aria-label="Bajar">▼</button><button data-rm="${i}" aria-label="Quitar">✕</button></div></div>`).join(''):'<div class="empty">Tu vuelo está vacío. Abre una carta y toca <b>✈+</b> para añadirla. Aquí quedan en orden y pasas de una a otra deslizando la carta o con ◀ ▶.</div>';return}
   const M=q?qMatcher(q):null;
   shown=C.filter(x=>inAp(x)&&(st.cat==='Todas'||x.cat===st.cat)&&(st.src==='Todas'||x.src===st.src)&&(!M||M(x)));
   if(M&&st.ap!=='FLT'){const S=new Set(shown);const oth=C.filter(x=>!S.has(x)&&!x.gone&&M(x)).slice(0,60);oth.forEach(x=>x._oth=1);shown.forEach(x=>x._oth=0);shown=shown.concat(oth)}
@@ -306,7 +309,7 @@ function list(){
   for(const x of shown){
     const gg=x._oth&&q?'En otros aeródromos':(st.ap==='FAV'||st.ap==='CHG'?x.ap+' · ':'')+x.cat;
     if(gg!==g){g=gg;html+=`<div class="grp">${esc(g)}</div>`}
-    html+=`<div class="it${cur&&cur.k===x.k?' on':''}${x.gone?' gone':''}" data-k="${esc(x.k)}" role="button" tabindex="0"><img loading="lazy" src="${SRC(x.th)}" alt=""><div><b>${esc(x.name)}${badge(x)}</b><span>${esc(x.ap==='EMTA'?'LEZM Zamora':x.ap==='MAN'?'Manual del Piloto':x.ap==='ENR'?'Ruta IFR':x.ap)} · ${esc(SRCL[x.src]||x.src)}</span></div>${x.gone?'<span></span>':`<button class="pin${favs.has(x.k)?' on':''}" data-pin="${esc(x.k)}" aria-label="Favorita">★</button>`}</div>`;
+    html+=`<div class="it${cur&&cur.k===x.k?' on':''}${x.gone?' gone':''}" data-k="${esc(x.k)}" role="button" tabindex="0"><img src="${SRC(x.th)}" data-th="${esc(x.th)}" alt=""><div><b>${esc(x.name)}${badge(x)}</b><span>${esc(x.ap==='EMTA'?'LEZM Zamora':x.ap==='MAN'?'Manual del Piloto':x.ap==='ENR'?'Ruta IFR':x.ap)} · ${esc(SRCL[x.src]||x.src)}</span></div>${x.gone?'<span></span>':`<button class="pin${favs.has(x.k)?' on':''}" data-pin="${esc(x.k)}" aria-label="Favorita">★</button>`}</div>`;
   }
   $('list').innerHTML=html+(st.ap==='CHG'?histHtml():'');
 }
