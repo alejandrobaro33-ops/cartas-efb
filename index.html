@@ -325,11 +325,11 @@ function tilesUpd(){if(cur&&cur.geo&&typeof RT!=='undefined'&&RT.length){clearTi
   if(!x||!x.tiles||!img.naturalWidth){if(tl._k){tl.innerHTML='';tl._k=null}return}
   const W=img.naturalWidth,H=img.naturalHeight,t=x.tiles,k=t.W/W,tw=Math.ceil(t.W/t.c),th=Math.ceil(t.H/t.r);
   if(tl._k!==x.k){tl.innerHTML='';tl._k=x.k;tl.style.width=W+'px';tl.style.height=H+'px'}
-  if(T.s<0.7)return;
+  const need=T.s*(window.devicePixelRatio||1);if(need<1.1){tl.querySelectorAll('img').forEach(e=>e.remove());return}
   const sw=stage.clientWidth,sh=stage.clientHeight,m=200;let bx0=(-T.x)/T.s-m,by0=(-T.y)/T.s-m,bx1=bx0+sw/T.s+2*m,by1=by0+sh/T.s+2*m;
   if(T.r){bx0=by0=-1e9;bx1=by1=1e9}
   for(let r=0;r<t.r;r++)for(let c=0;c<t.c;c++){const x0=c*tw/k,y0=r*th/k,w=Math.min(tw,t.W-c*tw)/k,h=Math.min(th,t.H-r*th)/k;
-    if(x0>bx1||x0+w<bx0||y0>by1||y0+h<by0)continue;const id=`${r}_${c}`;if(tl.querySelector(`[data-t="${id}"]`))continue;
+    const id=`${r}_${c}`,ex=tl.querySelector(`[data-t="${id}"]`);if(x0>bx1||x0+w<bx0||y0>by1||y0+h<by0){if(ex)ex.remove();continue}if(ex)continue;
     const e=document.createElement('img');e.dataset.t=id;e.alt='';e.style.cssText=`left:${x0}px;top:${y0}px;width:${w}px;height:${h}px`;tl.appendChild(e);
     const p=`${t.p}_${r}_${c}.jpg`,kk=x.k;(window.ensureImg?ensureImg(p):Promise.resolve(SRC(p))).then(u=>{if(cur&&cur.k===kk)e.src=u}).catch(()=>{})}}
 function dims(){const rot=T.r%180!==0;return rot?[img.naturalHeight,img.naturalWidth]:[img.naturalWidth,img.naturalHeight]}
