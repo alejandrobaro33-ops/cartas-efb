@@ -578,14 +578,14 @@ let DCARD={},DC=store.get('ef2_dc',{on:false,pg:'to'});
 /* velocidades de la datacard: toca el peso y se rellenan los recuadros */
 const DCL=(()=>{const k=1/0.75;const P=(x,y)=>[x*k,y*k];
   return {to:{cols:i=>113+i*68.5,rows:{PESO:507,VR:533,V2:560,VF0:587,VREF:613,VAPP:640,VMAN:667},y0:494,y1:680,
-              box:{VR:P(895,215),V2:P(895,280),VF0:P(895,400),VREF:P(890,462)}},
+              box:{V1:P(895,152),VR:P(895,215),V2:P(895,280),VF0:P(895,400),VREF:P(890,462)}},
           ld:{cols:i=>113+i*69.2,rows:{PESO:597,VR:630,V2:664,VF0:697,VREF:731,VAPP:766,VMAN:800},y0:580,y1:815,
               box:{VMAN:P(920,130),VAPP:P(920,198),VREF:P(920,268),V2:P(920,408)}}}})();
 const DCT={VR:[89,89,90,91,93,95,97,99,101,102,104,106,108,109],V2:[89,91,93,96,98,100,102,104,105,107,109,111,112,114],VF0:[102,104,107,109,112,114,116,118,120,122,124,126,128,130],VREF:[92,95,97,99,101,103,105,107,109,111,113,115,117,119],VAPP:[97,100,102,104,106,108,110,112,114,116,118,120,122,124],VMAN:[107,110,112,114,116,118,120,122,124,126,128,130,132,134]};
 function dcDraw(){const L=DCL[DC.pg],sv=$('dcsvg');if(!L){sv.innerHTML='';return}const i=(DC.w||{})[DC.pg];let s='';
   if(i!=null){const k=1/0.75,cx=L.cols(i)*k,hw=34*k;
     s+=`<rect x="${cx-hw}" y="${L.y0*k}" width="${2*hw}" height="${(L.y1-L.y0)*k}" fill="#ff2fd0" fill-opacity=".18" stroke="#ff2fd0" stroke-width="5" rx="6"/>`;
-    for(const [n,[x,y]] of Object.entries(L.box)){const v=DCT[n][i];s+=`<text x="${x}" y="${y+26}" font-size="78" font-weight="900" fill="#0a3d91" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif">${v}</text>`}
+    for(const [n,[x,y]] of Object.entries(L.box)){const v=DCT[n==='V1'?'VR':n][i];s+=`<text x="${x}" y="${y+26}" font-size="78" font-weight="900" fill="#0a3d91" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif">${v}</text>`}
     s+=`<text x="${cx}" y="${L.y0*k-10}" font-size="40" font-weight="900" fill="#ff2fd0" text-anchor="middle" font-family="system-ui">${(10+i*0.5).toFixed(1).replace('.',',')}</text>`}
   sv.innerHTML=s}
 $('dcsvg').addEventListener('pointerdown',e=>{const L=DCL[DC.pg];if(!L)return;const r=$('dcsvg').getBoundingClientRect(),k=1/0.75;
