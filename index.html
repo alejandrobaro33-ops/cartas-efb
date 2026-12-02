@@ -120,6 +120,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #pen.on,#menu.on{background:var(--acc);color:#04121f}
 @media(max-width:820px){#app{grid-template-columns:1fr}#view{position:fixed;inset:0;display:none;z-index:5}#app.open #view{display:block}#back{display:inline-grid}}
 @media(max-width:520px){#bar .ib{min-width:40px;padding:0 7px}#rot{display:none}}
+#rpan{position:absolute;right:10px;top:68px;z-index:7;width:min(380px,calc(100% - 20px));max-height:calc(100% - 84px);overflow:auto;background:rgba(17,27,38,.97);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#rpan .rh{display:flex;align-items:center;gap:8px;margin-bottom:6px}#rpan .rh b{font-size:16px}#rpan .rh span{flex:1;color:#ffb84d;font-weight:700;font-size:13px;text-align:right}
+#rstr{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#ff7fe6;word-break:break-word;margin:2px 0 8px}
+#rlegs table{width:100%;border-collapse:collapse;font-size:12.5px}#rlegs td,#rlegs th{padding:4px 3px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left}#rlegs th{color:#8ea0b4;font-weight:600}#rlegs td.n{text-align:right;font-variant-numeric:tabular-nums}
+#radd{display:grid;gap:6px;margin:10px 0}#radd label{font-size:12px;color:#8ea0b4}#radd input,#radd select{width:100%;font-size:16px;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:#0b1118;color:#e8eef5}
+#radd .row{display:grid;grid-template-columns:1fr 1fr;gap:6px}#radd button,#rpan .rbt button{padding:10px;border-radius:9px;border:1px solid var(--line);background:#1b2a3a;color:#e8eef5;font-weight:700;font-size:14px}#radd button.go{background:#c2189f;border-color:#ff7fe6}
+#rpan .rbt{display:flex;gap:6px;flex-wrap:wrap}#rpan .rbt button{flex:1;font-size:13px;padding:8px}
+#rbtn.on{background:#c2189f;color:#fff}
 </style>
 </head>
 <body>
@@ -158,7 +166,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <button class="ib" id="prev" aria-label="Carta anterior">◀</button>
       <button class="ib" id="next" aria-label="Carta siguiente">▶</button>
       <button class="ib" id="rot" aria-label="Girar">⟳</button>
-      <button class="ib" id="hbtn" aria-label="Espera en la carta">Espera</button>
+      <button class="ib" id="hbtn" aria-label="Espera en la carta">Espera</button><button class="ib" id="rbtn" aria-label="Ruta IFR" hidden>Ruta</button>
       <button class="ib" id="pen" aria-label="Lápiz">✏️</button>
       <button class="ib" id="fit" aria-label="Ajustar">Ajustar</button>
       <button class="ib" id="night" aria-label="Modo noche">Noche</button>
@@ -166,7 +174,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <button class="ib" id="favbtn" aria-label="Abrir favoritas">★ Fav</button>
       <button class="ib" id="addfl" aria-label="Añadir a mi vuelo">✈+</button>
     </div>
-    <div id="toast" hidden style="position:absolute;left:50%;top:72px;transform:translateX(-50%);z-index:6;background:rgba(17,27,38,.96);border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-weight:600"></div><div id="favpop" hidden></div><div id="pal" hidden><button class="sw on" data-c="#e5262a" style="background:#e5262a"></button><button class="sw" data-c="#1f6fe5" style="background:#1f6fe5"></button><button class="sw" data-c="#17a34a" style="background:#17a34a"></button><button class="sw" data-c="#111" style="background:#111"></button><button class="t" data-w="1">Fino</button><button class="t" data-w="2">Grueso</button><button class="t" id="inkErase">Goma</button><button class="t" id="inkUndo">Deshacer</button><button class="t" id="inkClr">Borrar todo</button></div><div id="stage"><div id="hint">Elige un aeropuerto y una carta.<br>Pellizca para hacer zoom, arrastra para moverla y toca dos veces para acercar.</div><div id="cw" hidden><img id="chart" alt=""><svg id="ov"></svg><svg id="ink"></svg></div></div>
+    <div id="toast" hidden style="position:absolute;left:50%;top:72px;transform:translateX(-50%);z-index:6;background:rgba(17,27,38,.96);border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-weight:600"></div><div id="rpan" hidden><div class="rh"><b>Ruta IFR</b><span id="rsum"></span><button class="ib" id="rclose" aria-label="Cerrar">✕</button></div><div id="rstr"></div><div id="rlegs"></div><div id="radd"></div><div class="rbt"><button id="rundo">↶ Quitar último</button><button id="rfit">⤢ Ver ruta</button><button id="rclr">Borrar ruta</button></div><datalist id="rdl"></datalist></div><div id="favpop" hidden></div><div id="pal" hidden><button class="sw on" data-c="#e5262a" style="background:#e5262a"></button><button class="sw" data-c="#1f6fe5" style="background:#1f6fe5"></button><button class="sw" data-c="#17a34a" style="background:#17a34a"></button><button class="sw" data-c="#111" style="background:#111"></button><button class="t" data-w="1">Fino</button><button class="t" data-w="2">Grueso</button><button class="t" id="inkErase">Goma</button><button class="t" id="inkUndo">Deshacer</button><button class="t" id="inkClr">Borrar todo</button></div><div id="stage"><div id="hint">Elige un aeropuerto y una carta.<br>Pellizca para hacer zoom, arrastra para moverla y toca dos veces para acercar.</div><div id="cw" hidden><img id="chart" alt=""><svg id="ov"></svg><svg id="ink"></svg></div></div>
     <div id="hbox" hidden style="display:none!important">
       <div class="chips" id="bChips"></div>
       <div class="r">
@@ -214,7 +222,7 @@ function startSW(){if(!('serviceWorker' in navigator))return;const sy=document.g
 </script>
 <script>
 {
-let AP={FAV:'Favoritas',FLT:'Mi vuelo',CHG:'Cambios AIP',EMTA:'Fichas LEZM',MAN:'Generalidades'};const SPECIAL=['FAV','FLT','CHG','EMTA','MAN'];let APN={};
+let AP={FAV:'Favoritas',FLT:'Mi vuelo',CHG:'Cambios AIP',EMTA:'Fichas LEZM',MAN:'Generalidades',ENR:'IFR en ruta'};const SPECIAL=['FAV','FLT','CHG','EMTA','MAN','ENR'];let APN={};
 const CATS=['Todas','Aeródromo','Llegada','Salida','Aproximación','Otras'];
 const SRCL={'Todas':'Todas','AIP ENAIRE':'AIP ENAIRE','CECAF (SP AF)':'CECAF','Jeppesen':'Jeppesen','Cartas locales EMTA':'Locales EMTA','EMTA':'EMTA'};
 const SORD=['AIP ENAIRE','CECAF (SP AF)','Jeppesen','Cartas locales EMTA','EMTA'];
@@ -231,8 +239,8 @@ const inAp=x=>st.ap==='FAV'?favs.has(x.k):st.ap==='FLT'?FLIGHT.includes(x.k):st.
 function chips(){
   const rb=(leg,lab)=>{const ic=st[leg];return `<button class="rt${st.ap===ic&&ic?' on':''}" data-leg="${leg}"><span><span class="l">${lab}</span><b>${esc(ic||'— — — —')}</b><small>${esc(ic?(APN[ic]||AP[ic]||''):'Elegir aeródromo')}</small></span><span class="dd" data-pick="${leg}">▾</span></button>`};
   $('route').innerHTML=`<div class="route">${rb('dep','SALIDA')}${rb('arr','LLEGADA')}</div>`;
-  $('aps').innerHTML=[...SPECIAL,'ALL'].map(k=>k==='ALL'?`<button class="ap" data-pickall="1">Otro<small>aeródromo</small></button>`:k).filter(k=>typeof k!=='string'||k.startsWith('<')||true).map(k=>{if(typeof k==='string'&&k.startsWith('<'))return k;const dot=(k!=='FAV'&&k!=='CHG'&&C.some(x=>x.ap===k&&x.mark))||(k==='CHG'&&C.some(x=>x.mark));return `<button class="ap${st.ap===k?' on':''}" data-ap="${k}">${k==='FAV'?'★':k==='CHG'?'⚑':k==='FLT'?'✈ '+(FLIGHT.length||''):k==='EMTA'?'LEZM':k==='MAN'?'📘 CECAF':k}<small>${AP[k]}</small>${dot?'<i></i>':''}</button>`}).join('')+(SPECIAL.includes(st.ap)||st.ap===st.dep||st.ap===st.arr?'':`<button class="ap on" data-ap="${esc(st.ap)}">${esc(st.ap)}<small>${esc(APN[st.ap]||'')}</small></button>`);
-  $('tabs').innerHTML=(st.ap==='EMTA'?['Todas','VOR','VOR/DME']:st.ap==='MAN'?['Todas']:CATS).map(c=>`<button class="tab${st.cat===c?' on':''}" data-cat="${c}">${c}</button>`).join('');
+  $('aps').innerHTML=[...SPECIAL,'ALL'].map(k=>k==='ALL'?`<button class="ap" data-pickall="1">Otro<small>aeródromo</small></button>`:k).filter(k=>typeof k!=='string'||k.startsWith('<')||true).map(k=>{if(typeof k==='string'&&k.startsWith('<'))return k;const dot=(k!=='FAV'&&k!=='CHG'&&C.some(x=>x.ap===k&&x.mark))||(k==='CHG'&&C.some(x=>x.mark));return `<button class="ap${st.ap===k?' on':''}" data-ap="${k}">${k==='FAV'?'★':k==='CHG'?'⚑':k==='FLT'?'✈ '+(FLIGHT.length||''):k==='EMTA'?'LEZM':k==='MAN'?'📘 CECAF':k==='ENR'?'🗺 IFR':k}<small>${AP[k]}</small>${dot?'<i></i>':''}</button>`}).join('')+(SPECIAL.includes(st.ap)||st.ap===st.dep||st.ap===st.arr?'':`<button class="ap on" data-ap="${esc(st.ap)}">${esc(st.ap)}<small>${esc(APN[st.ap]||'')}</small></button>`);
+  $('tabs').innerHTML=(st.ap==='EMTA'?['Todas','VOR','VOR/DME']:st.ap==='MAN'||st.ap==='ENR'?['Todas']:CATS).map(c=>`<button class="tab${st.cat===c?' on':''}" data-cat="${c}">${c}</button>`).join('');
   const have=new Set(C.filter(inAp).map(x=>x.src));const avail=['Todas',...SORD.filter(s=>have.has(s))];
   if(!avail.includes(st.src))st.src='Todas';
   $('srcs').innerHTML=avail.map(s=>`<button class="src${st.src===s?' on':''}" data-src="${esc(s)}">${esc(SRCL[s]||s)}</button>`).join('');
@@ -259,7 +267,7 @@ function qMatcher(q){
 function list(){
   const q=st.q.trim().toLowerCase();
   if(st.ap==='FLT'){shown=FLIGHT.map(k=>C.find(x=>x.k===k)).filter(Boolean);
-    $('list').innerHTML=shown.length?shown.map((x,i)=>`<div class="it${cur&&cur.k===x.k?' on':''}" data-k="${esc(x.k)}" role="button" tabindex="0"><img loading="lazy" src="${SRC(x.th)}" alt=""><div><b><span class="num">${i+1}</span>${esc(x.name)}</b><span>${esc(x.ap==='EMTA'?'LEZM':x.ap==='MAN'?'Manual del Piloto':x.ap)} · ${esc(SRCL[x.src]||x.src)}</span></div><div class="fo"><button data-up="${i}" aria-label="Subir">▲</button><button data-dn="${i}" aria-label="Bajar">▼</button><button data-rm="${i}" aria-label="Quitar">✕</button></div></div>`).join(''):'<div class="empty">Tu vuelo está vacío. Abre una carta y toca <b>✈+</b> para añadirla. Aquí quedan en orden y pasas de una a otra deslizando la carta o con ◀ ▶.</div>';return}
+    $('list').innerHTML=shown.length?shown.map((x,i)=>`<div class="it${cur&&cur.k===x.k?' on':''}" data-k="${esc(x.k)}" role="button" tabindex="0"><img loading="lazy" src="${SRC(x.th)}" alt=""><div><b><span class="num">${i+1}</span>${esc(x.name)}</b><span>${esc(x.ap==='EMTA'?'LEZM':x.ap==='MAN'?'Manual del Piloto':x.ap==='ENR'?'Ruta IFR':x.ap)} · ${esc(SRCL[x.src]||x.src)}</span></div><div class="fo"><button data-up="${i}" aria-label="Subir">▲</button><button data-dn="${i}" aria-label="Bajar">▼</button><button data-rm="${i}" aria-label="Quitar">✕</button></div></div>`).join(''):'<div class="empty">Tu vuelo está vacío. Abre una carta y toca <b>✈+</b> para añadirla. Aquí quedan en orden y pasas de una a otra deslizando la carta o con ◀ ▶.</div>';return}
   const M=q?qMatcher(q):null;
   shown=C.filter(x=>inAp(x)&&(st.cat==='Todas'||x.cat===st.cat)&&(st.src==='Todas'||x.src===st.src)&&(!M||M(x)));
   if(M&&st.ap!=='FLT'){const S=new Set(shown);const oth=C.filter(x=>!S.has(x)&&!x.gone&&M(x)).slice(0,60);oth.forEach(x=>x._oth=1);shown.forEach(x=>x._oth=0);shown=shown.concat(oth)}
@@ -268,7 +276,7 @@ function list(){
   for(const x of shown){
     const gg=x._oth&&q?'En otros aeródromos':(st.ap==='FAV'||st.ap==='CHG'?x.ap+' · ':'')+x.cat;
     if(gg!==g){g=gg;html+=`<div class="grp">${esc(g)}</div>`}
-    html+=`<div class="it${cur&&cur.k===x.k?' on':''}${x.gone?' gone':''}" data-k="${esc(x.k)}" role="button" tabindex="0"><img loading="lazy" src="${SRC(x.th)}" alt=""><div><b>${esc(x.name)}${badge(x)}</b><span>${esc(x.ap==='EMTA'?'LEZM Zamora':x.ap==='MAN'?'Manual del Piloto':x.ap)} · ${esc(SRCL[x.src]||x.src)}</span></div>${x.gone?'<span></span>':`<button class="pin${favs.has(x.k)?' on':''}" data-pin="${esc(x.k)}" aria-label="Favorita">★</button>`}</div>`;
+    html+=`<div class="it${cur&&cur.k===x.k?' on':''}${x.gone?' gone':''}" data-k="${esc(x.k)}" role="button" tabindex="0"><img loading="lazy" src="${SRC(x.th)}" alt=""><div><b>${esc(x.name)}${badge(x)}</b><span>${esc(x.ap==='EMTA'?'LEZM Zamora':x.ap==='MAN'?'Manual del Piloto':x.ap==='ENR'?'Ruta IFR':x.ap)} · ${esc(SRCL[x.src]||x.src)}</span></div>${x.gone?'<span></span>':`<button class="pin${favs.has(x.k)?' on':''}" data-pin="${esc(x.k)}" aria-label="Favorita">★</button>`}</div>`;
   }
   $('list').innerHTML=html+(st.ap==='CHG'?histHtml():'');
 }
@@ -308,12 +316,12 @@ function open(k){
   const x=C.find(c=>c.k===k);if(!x||x.gone)return;cur=x;
   $('hint').hidden=true;cw.hidden=false;T.r=0;
   img.onload=()=>{ov.setAttribute('width',img.naturalWidth);ink.setAttribute('width',img.naturalWidth);ink.setAttribute('height',img.naturalHeight);ink.setAttribute('viewBox',`0 0 ${img.naturalWidth} ${img.naturalHeight}`);ov.setAttribute('height',img.naturalHeight);ov.setAttribute('viewBox',`0 0 ${img.naturalWidth} ${img.naturalHeight}`);img.style.width=img.naturalWidth+'px';img.style.height=img.naturalHeight+'px';fit();inkDraw();loadHold()};ensureImg(x.img).then(u=>{if(cur===x)img.src=u});
-  $('ttl').innerHTML=`${esc(x.name)}${badge(x)}<small>${esc(x.ap==='EMTA'?'LEZM Zamora':x.ap==='MAN'?'Manual del Piloto':x.ap)} · ${esc(SRCL[x.src]||x.src)}</small>`;
+  $('ttl').innerHTML=`${esc(x.name)}${badge(x)}<small>${esc(x.ap==='EMTA'?'LEZM Zamora':x.ap==='MAN'?'Manual del Piloto':x.ap==='ENR'?'Ruta IFR':x.ap)} · ${esc(SRCL[x.src]||x.src)}</small>`;
   
   setPin(favs.has(k));
   $('app').classList.add('open');
   document.querySelectorAll('.it').forEach(e=>e.classList.toggle('on',e.dataset.k===k));
-  store.set('ef2_last',k);flBtn();
+  store.set('ef2_last',k);flBtn();try{rUI()}catch(e){}
 }
 function step(d){if(!cur)return;const s=shown.filter(x=>!x.gone);if(!s.length)return;let i=s.findIndex(x=>x.k===cur.k);i=(i+d+s.length)%s.length;open(s[i].k)}
 const pts=new Map();let last=null,lastTap=0;
@@ -415,17 +423,89 @@ function chipsHold(){
 }
 let showHold=store.get('ef2_show',false);
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
+
+/* ===== Ruta IFR sobre las cartas en ruta ===== */
+let IFR=null,RT=store.get('ef2_route',[]),AWG={},PTAW={};
+const saveRT=()=>store.set('ef2_route',RT);
+DBP.then(d=>d.ifr).then(d=>{IFR=d;
+  for(const [des,segs] of Object.entries(d.aw)){const g=AWG[des]={};
+    for(const [a,b,tr,rt,len,lo,hi,mea] of segs){(g[a]=g[a]||[]).push({to:b,tr,len,lo,hi});(g[b]=g[b]||[]).push({to:a,tr:rt!=null?rt:(tr!=null?(tr+180)%360:null),len,lo,hi});
+      (PTAW[a]=PTAW[a]||new Set()).add(des);(PTAW[b]=PTAW[b]||new Set()).add(des)}}
+  $('rdl').innerHTML=Object.entries(d.pts).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,p])=>`<option value="${esc(k)}">${esc(p[3]||{W:'punto',N:'radioayuda',A:'aeródromo'}[p[2]])}</option>`).join('');
+  rUI();drawOverlay()}).catch(()=>{});
+const D2R=Math.PI/180;
+function lccP(lat,lon,g){const f1=g.p1*D2R,f2=g.p2*D2R,t=f=>Math.tan(Math.PI/4+f/2);const n=Math.log(Math.cos(f1)/Math.cos(f2))/Math.log(t(f2)/t(f1)),F=Math.cos(f1)*t(f1)**n/n,rho=f=>F/t(f*D2R)**n;
+  const r=rho(lat),r0=rho(g.c0),th=n*(lon-g.l0)*D2R;return [r*Math.sin(th),r0-r*Math.cos(th)]}
+function projPt(id,W,H){const g=IFR.geo[cur.geo],p=IFR.pts[id];if(!p)return null;const [x,y]=lccP(p[0],p[1],g),T2=g.T;
+  return [(x*T2[0][0]+y*T2[1][0]+T2[2][0])/g.W*W,(x*T2[0][1]+y*T2[1][1]+T2[2][1])/g.H*H]}
+function gc(a,b){const [la1,lo1]=a,[la2,lo2]=b,f1=la1*D2R,f2=la2*D2R,dl=(lo2-lo1)*D2R;
+  const d=2*Math.asin(Math.sqrt(Math.sin((f2-f1)/2)**2+Math.cos(f1)*Math.cos(f2)*Math.sin(dl/2)**2))*3440.065;
+  const brg=(Math.atan2(Math.sin(dl)*Math.cos(f2),Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl))/D2R+360)%360;return [d,brg]}
+function varAt(p){let best=null,bd=1e9;for(const q of Object.values(IFR.pts)){if(q[4]==null)continue;const d=(q[0]-p[0])**2+((q[1]-p[1])*Math.cos(p[0]*D2R))**2;if(d<bd){bd=d;best=q[4]}}return best||0}
+function awPath(des,a,b){const g=AWG[des];if(!g||!g[a])return null;const prev={[a]:null},q=[a];
+  while(q.length){const u=q.shift();if(u===b)break;for(const e of g[u]||[])if(!(e.to in prev)){prev[e.to]={u,e};q.push(e.to)}}
+  if(!(b in prev))return null;const out=[];let v=b;while(prev[v]){out.unshift({from:prev[v].u,to:v,e:prev[v].e});v=prev[v].u}return out}
+function awReach(des,a){const g=AWG[des];if(!g||!g[a])return [];const seen={[a]:0},q=[a],out=[];
+  while(q.length){const u=q.shift();for(const e of g[u]||[])if(!(e.to in seen)){seen[e.to]=seen[u]+(e.len||0);out.push([e.to,seen[e.to]]);q.push(e.to)}}return out}
+function rLegs(){const legs=[];if(!IFR)return legs;
+  for(let i=1;i<RT.length;i++){const a=RT[i-1].id,b=RT[i].id,via=RT[i].via;
+    if(via&&via!=='DCT'){const P=awPath(via,a,b);if(P){for(const s of P){const [d,brg]=gc(IFR.pts[s.from],IFR.pts[s.to]);legs.push({from:s.from,to:s.to,via,trk:s.e.tr!=null?s.e.tr:Math.round((brg-varAt(IFR.pts[s.from])+360)%360),dist:s.e.len||d,lvl:(s.e.lo||'')+(s.e.hi?'–'+s.e.hi:'')})}continue}}
+    const pa=IFR.pts[a],pb=IFR.pts[b];if(!pa||!pb)continue;const [d,brg]=gc(pa,pb);
+    legs.push({from:a,to:b,via:'DCT',trk:Math.round((brg-varAt(pa)+360)%360)||360,dist:d,lvl:''})}
+  return legs}
+function routeSVG(W,H){if(!IFR||!cur||!cur.geo||!RT.length)return '';const legs=rLegs(),u=Math.min(W,H)/1000;
+  const ids=RT.length===1?[RT[0].id]:[legs.length?legs[0].from:RT[0].id,...legs.map(l=>l.to)];const P=ids.map(id=>projPt(id,W,H));
+  const halo=`stroke="#0b1118" stroke-width="${2.6*u}" paint-order="stroke" stroke-linejoin="round"`;let s='';
+  if(P.length>1){const d='M'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L');
+    s+=`<path d="${d}" fill="none" stroke="#0b1118" stroke-width="${4.6*u}" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/><path d="${d}" fill="none" stroke="#ff2fd0" stroke-width="${2.6*u}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    legs.forEach((l,i)=>{const a=P[i],b=P[i+1];if(!a||!b)return;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<70*u)return;
+      let ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
+      s+=`<text transform="translate(${mx.toFixed(1)},${my.toFixed(1)}) rotate(${ang.toFixed(1)})" y="${-4*u}" font-size="${8.5*u}" font-weight="800" fill="#ffd6f6" text-anchor="middle" ${halo}>${esc(l.via==='DCT'?'DCT':l.via)} ${String(Math.round(l.trk)).padStart(3,'0')}° ${l.dist.toFixed(0)}NM</text>`})}
+  P.forEach((p,i)=>{if(!p)return;s+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${4.5*u}" fill="#ff2fd0" stroke="#0b1118" stroke-width="${2.5*u}"/>`;
+    s+=`<text x="${(p[0]+6*u).toFixed(1)}" y="${(p[1]-6*u).toFixed(1)}" font-size="${10*u}" font-weight="900" fill="#fff" ${halo}>${esc(ids[i])}</text>`});
+  return s}
+function rUI(){const isG=!!(cur&&cur.geo);$('rbtn').hidden=!isG;if(!isG){$('rpan').hidden=true}
+  $('rbtn').classList.toggle('on',!$('rpan').hidden);if($('rpan').hidden||!IFR)return;
+  const legs=rLegs(),tot=legs.reduce((a,l)=>a+l.dist,0);
+  $('rsum').textContent=legs.length?`${legs.length} tramos · ${tot.toFixed(0)} NM`:'';
+  $('rstr').textContent=RT.map((r,i)=>i?`${r.via} ${r.id}`:r.id).join(' ')||'Elige el punto de salida';
+  $('rlegs').innerHTML=legs.length?`<table><tr><th>De → A</th><th>Vía</th><th class="n">Rumbo</th><th class="n">NM</th><th class="n">Acum.</th></tr>${(()=>{let acc=0;return legs.map(l=>{acc+=l.dist;return `<tr><td>${esc(l.from)} → <b>${esc(l.to)}</b></td><td>${esc(l.via)}${l.lvl?`<br><small style="color:#8ea0b4">${esc(l.lvl)}</small>`:''}</td><td class="n">${String(Math.round(l.trk)).padStart(3,'0')}°</td><td class="n">${l.dist.toFixed(1)}</td><td class="n">${acc.toFixed(0)}</td></tr>`}).join('')})()}</table><div style="font-size:11px;color:#8ea0b4;margin-top:4px">Rumbo magnético. En aerovía, el publicado en el AIP; en DCT, calculado (ortodrómico + declinación de la radioayuda más cercana).</div>`:'';
+  const a=$('radd');
+  if(!RT.length){a.innerHTML=`<label>Punto de salida (aeródromo, radioayuda o punto)</label><input id="rfrom" list="rdl" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="LEBZ, BZA, ZMR…"><button class="go" id="rstart">Empezar ruta</button>`;return}
+  const lastId=RT[RT.length-1].id,aws=[...(PTAW[lastId]||[])].sort();
+  const v=a.dataset.via&&(a.dataset.via==='DCT'||aws.includes(a.dataset.via))?a.dataset.via:(aws[0]||'DCT');
+  const opts=['DCT',...aws].map(x=>`<option value="${esc(x)}"${x===v?' selected':''}>${x==='DCT'?'DCT (directo)':esc(x)}</option>`).join('');
+  const to=v==='DCT'?`<input id="rto" list="rdl" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Punto">`:`<select id="rto">${awReach(v,lastId).map(([k,d])=>`<option value="${esc(k)}">${esc(k)} · ${d.toFixed(0)} NM</option>`).join('')}</select>`;
+  a.innerHTML=`<div class="row"><div><label>Vía desde ${esc(lastId)}</label><select id="rvia">${opts}</select></div><div><label>Hasta</label>${to}</div></div><button class="go" id="rnext">＋ Añadir tramo</button>`;
+}
+const normId=v=>String(v||'').trim().toUpperCase().split(/\s/)[0];
+$('rbtn').onclick=()=>{$('rpan').hidden=!$('rpan').hidden;rUI()};
+$('rclose').onclick=()=>{$('rpan').hidden=true;rUI()};
+$('radd').addEventListener('change',e=>{if(e.target.id==='rvia'){$('radd').dataset.via=e.target.value;rUI()}});
+$('radd').addEventListener('click',e=>{
+  if(e.target.id==='rstart'){const id=normId($('rfrom').value);if(!IFR.pts[id]){toast('No encuentro ese punto');return}RT=[{id,via:''}];saveRT();rUI();drawOverlay();rFit()}
+  if(e.target.id==='rnext'){const via=$('rvia').value,id=normId($('rto').value);if(!IFR.pts[id]){toast('No encuentro ese punto');return}
+    if(id===RT[RT.length-1].id)return;RT.push({id,via});saveRT();$('radd').dataset.via='';rUI();drawOverlay()}});
+$('rundo').onclick=()=>{RT.pop();saveRT();rUI();drawOverlay()};
+$('rclr').onclick=e=>{if(e.target.dataset.c!=='1'){e.target.dataset.c='1';e.target.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{e.target.dataset.c='';e.target.textContent='Borrar ruta'},2500);return}RT=[];saveRT();e.target.dataset.c='';e.target.textContent='Borrar ruta';rUI();drawOverlay()};
+function rFit(){if(!cur||!cur.geo||!RT.length||!img.naturalWidth)return;const W=img.naturalWidth,H=img.naturalHeight,legs=rLegs();
+  const ids=[RT[0].id,...legs.map(l=>l.to)],P=ids.map(id=>projPt(id,W,H)).filter(Boolean);if(!P.length)return;
+  let x0=Math.min(...P.map(p=>p[0])),x1=Math.max(...P.map(p=>p[0])),y0=Math.min(...P.map(p=>p[1])),y1=Math.max(...P.map(p=>p[1]));
+  const pad=Math.max(W,H)*.04;x0-=pad;x1+=pad;y0-=pad;y1+=pad;const SW=stage.clientWidth,SH=stage.clientHeight;
+  T.r=0;T.s=Math.min(SW/(x1-x0),SH/(y1-y0),1.6);T.x=(SW-(x1+x0)*T.s)/2;T.y=(SH-(y1+y0)*T.s)/2;apply()}
+$('rfit').onclick=rFit;
+
 function drawOverlay(){
   $('hbtn').classList.toggle('on',showHold);
-  if(!cur||!img.naturalWidth||!showHold){ov.innerHTML='';return}
-  const W=img.naturalWidth,Hh=img.naturalHeight,L=holdsOf(cur.k);let s='';
+  if(!cur||!img.naturalWidth){ov.innerHTML='';return}
+  const W=img.naturalWidth,Hh=img.naturalHeight,L=showHold?holdsOf(cur.k):[];let s='';
   L.forEach(h=>{
     const c=n360(h.inb);
     if(h.sx!=null){const tr=traced(h,W,Hh,c);const k=Math.max(tr.Lp*1.08,Math.min(W,Hh)*.05)/118;
       s+=`<g transform="translate(${(h.x*W).toFixed(1)},${(h.y*Hh).toFixed(1)}) scale(${k.toFixed(3)})">${holdSVG(c,h.turn,'',true,true).svg}</g>`+tr.s;}
     else{const k=Math.min(W,Hh)*0.2/118;s+=`<g transform="translate(${(h.x*W).toFixed(1)},${(h.y*Hh).toFixed(1)}) scale(${k.toFixed(3)})">${holdSVG(c,h.turn,'',true).svg}</g>`;}
   });
-  ov.innerHTML=s;
+  ov.innerHTML=s+routeSVG(W,Hh);
 }
 function traced(h,W,Hh,c){
   const F={x:h.x*W,y:h.y*Hh},S0={x:h.sx*W,y:h.sy*Hh},O={x:h.ox*W,y:h.oy*Hh};
@@ -446,6 +526,15 @@ function traced(h,W,Hh,c){
   const off=Math.max(w*.5,22*u)+fs*.4;
   s+=txt(S.x+ux*.35-nx*off,S.y+uy*.35-ny*off+fs*.35,`INB ${f3(c)}`,'#2fbf71');
   s+=txt(S2.x+ux*.35+nx*off,S2.y+uy*.35+ny*off+fs*.35,`OUT ${f3(c+180)}`,'#ffb84d');
+  { // raja de la gota: rumbo de alejamiento ±30° hacia el lado de la espera, y su recíproco
+    const g=n360(c+180-(h.turn==='R'?1:-1)*30),ga=g*Math.PI/180,gx=Math.sin(ga),gy=-Math.cos(ga),Lg=Lp*1.15,Lb=Lp*.55;
+    const E={x:F.x+gx*Lg,y:F.y+gy*Lg},B={x:F.x-gx*Lb,y:F.y-gy*Lb};
+    s+=`<line x1="${B.x}" y1="${B.y}" x2="${E.x}" y2="${E.y}" ${st('#0b1118',8)}/><line x1="${B.x}" y1="${B.y}" x2="${E.x}" y2="${E.y}" ${st('#3aa0ff',4.5,`stroke-dasharray="${10*u} ${6*u}"`)}/>`;
+    s+=ar(F.x+gx*Lg*.8,F.y+gy*Lg*.8,g-90,'#3aa0ff');
+    const lo=fs*1.1;
+    s+=txt(E.x+gx*lo,E.y+gy*lo+fs*.35,`${f3(g)}`,'#3aa0ff');
+    s+=txt(B.x-gx*lo,B.y-gy*lo+fs*.35,`${f3(g+180)}`,'#3aa0ff');
+  }
   s+=`<path d="M${F.x},${F.y-11*u} L${F.x+10*u},${F.y+7*u} L${F.x-10*u},${F.y+7*u} Z" fill="#ff3ea5" stroke="#0b1118" stroke-width="${2*u}"/>`;
   s+=txt(F.x,F.y+16*u+fs,esc(h.fix),'#ff3ea5');
   return {s,Lp};
@@ -494,7 +583,7 @@ $('pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.datase
   if(b.id==='inkUndo'&&cur&&INK[cur.k]&&INK[cur.k].length){INK[cur.k].pop();inkSave();inkDraw()}
   if(b.id==='inkClr'&&cur&&INK[cur.k]){if(b.dataset.c2){delete INK[cur.k];inkSave();inkDraw();b.textContent='Borrar todo';delete b.dataset.c2}else{b.textContent='¿Seguro? Toca otra vez';b.dataset.c2=1;setTimeout(()=>{b.textContent='Borrar todo';delete b.dataset.c2},2500)}}};
 function setPin(on){const b=$('fpin');b.classList.toggle('on',on);b.textContent=on?'★':'☆'}
-function favPop(){const L=C.filter(x=>favs.has(x.k));const tg=cur?`<button data-tog="1" style="color:var(--fav);font-weight:700;border-bottom:1px solid var(--line)">${favs.has(cur.k)?'★ Quitar esta carta de favoritas':'☆ Añadir esta carta a favoritas'}</button>`:'';$('favpop').innerHTML=tg+(L.length?L.map(x=>`<button data-k="${esc(x.k)}" class="${cur&&cur.k===x.k?'on':''}">${esc(x.name)}<small>${esc(x.ap==='EMTA'?'LEZM':x.ap==='MAN'?'Manual del Piloto':x.ap)} · ${esc(SRCL[x.src]||x.src)}</small></button>`).join(''):'<div class="e">Aún no tienes favoritas. Abre una carta y pulsa «☆ Añadir esta carta» aquí arriba.</div>')}
+function favPop(){const L=C.filter(x=>favs.has(x.k));const tg=cur?`<button data-tog="1" style="color:var(--fav);font-weight:700;border-bottom:1px solid var(--line)">${favs.has(cur.k)?'★ Quitar esta carta de favoritas':'☆ Añadir esta carta a favoritas'}</button>`:'';$('favpop').innerHTML=tg+(L.length?L.map(x=>`<button data-k="${esc(x.k)}" class="${cur&&cur.k===x.k?'on':''}">${esc(x.name)}<small>${esc(x.ap==='EMTA'?'LEZM':x.ap==='MAN'?'Manual del Piloto':x.ap==='ENR'?'Ruta IFR':x.ap)} · ${esc(SRCL[x.src]||x.src)}</small></button>`).join(''):'<div class="e">Aún no tienes favoritas. Abre una carta y pulsa «☆ Añadir esta carta» aquí arriba.</div>')}
 $('favbtn').onclick=e=>{e.stopPropagation();const p=$('favpop');if(p.hidden){favPop();p.hidden=false}else p.hidden=true};
 $('favpop').onclick=e=>{if(e.target.closest('[data-tog]')&&cur){favs.has(cur.k)?favs.delete(cur.k):favs.add(cur.k);save();list();favPop();return}const b=e.target.closest('[data-k]');if(b){open(b.dataset.k);$('favpop').hidden=true}};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#favpop,#favbtn'))$('favpop').hidden=true});
