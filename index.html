@@ -81,6 +81,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #stage{position:absolute;inset:60px 0 0 0;touch-action:none;overflow:hidden}
 #cw{position:absolute;left:0;top:0;transform-origin:0 0}
 #chart{display:block;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.6);user-select:none;-webkit-user-drag:none}
+#tiles{position:absolute;left:0;top:0;pointer-events:none}#tiles img{position:absolute;display:block;user-select:none;-webkit-user-drag:none}#view.night #tiles img{filter:invert(.92) hue-rotate(180deg)}
 #ov{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 #view.night #chart{filter:invert(.92) hue-rotate(180deg)}
 #hbox{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;max-width:560px;margin:0 auto;background:rgba(17,27,38,.96);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
@@ -122,18 +123,34 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @media(max-width:520px){#bar .ib{min-width:40px;padding:0 7px}#rot{display:none}}
 #rpan{position:absolute;right:10px;top:68px;z-index:7;width:min(380px,calc(100% - 20px));max-height:calc(100% - 84px);overflow:auto;background:rgba(17,27,38,.97);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 #rpan .rh{display:flex;align-items:center;gap:8px;margin-bottom:6px}#rpan .rh b{font-size:16px}#rpan .rh span{flex:1;color:#ffb84d;font-weight:700;font-size:13px;text-align:right}
+#rpan .rtx2{display:flex;gap:6px;margin:0 0 4px}#rpan .rtx2 input{flex:1;min-width:0;font:600 15px ui-monospace,Menlo,monospace;padding:9px;border-radius:9px;border:1px solid var(--line);background:#0b1118;color:#ffd6f6;text-transform:uppercase}#rpan .rtx2 button{background:#c2189f;color:#fff;font-weight:800;border-radius:9px;padding:0 12px}
 #rstr{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#ff7fe6;word-break:break-word;margin:2px 0 8px}
 #rlegs table{width:100%;border-collapse:collapse;font-size:12.5px}#rlegs td,#rlegs th{padding:4px 3px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left}#rlegs th{color:#8ea0b4;font-weight:600}#rlegs td.n{text-align:right;font-variant-numeric:tabular-nums}
 #radd{display:grid;gap:6px;margin:10px 0}#radd label{font-size:12px;color:#8ea0b4}#radd input,#radd select{width:100%;font-size:16px;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:#0b1118;color:#e8eef5}
 #radd .row{display:grid;grid-template-columns:1fr 1fr;gap:6px}#radd button,#rpan .rbt button{padding:10px;border-radius:9px;border:1px solid var(--line);background:#1b2a3a;color:#e8eef5;font-weight:700;font-size:14px}#radd button.go{background:#c2189f;border-color:#ff7fe6}
 #rpan .rbt{display:flex;gap:6px;flex-wrap:wrap}#rpan .rbt button{flex:1;font-size:13px;padding:8px}
 #rbtn.on{background:#c2189f;color:#fff}
+
+/* ===== interfaz sencilla ===== */
+#aipst,#warn{display:none!important}
+.route{padding:10px 10px 4px}.rt{min-height:48px;padding:6px 8px}.rt b{font-size:17px}
+#rtbox{display:flex;align-items:center;gap:6px;margin:4px 10px 6px;background:#0f1822;border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 10px}
+#rtbox span{font-size:10.5px;font-weight:800;color:#ff7fe6;letter-spacing:.05em}
+#rtbox input{flex:1;min-width:0;border:0;background:transparent;color:#ffd6f6;font:600 15px ui-monospace,Menlo,monospace;padding:8px 2px;outline:none;text-transform:uppercase}
+#rtbox button{background:#c2189f;color:#fff;font-weight:800;border-radius:8px;padding:8px 12px;min-height:38px}
+.aps{padding:4px 10px 6px;gap:5px}.ap{min-height:36px;padding:6px 10px;font-size:13px}.aps .ap small{display:none}
+.srch{margin:4px 10px 6px;gap:6px}.srch select{flex:none;max-width:44%;font-size:14px;padding:8px;border-radius:10px;border:1px solid var(--line);background:#0f1822;color:var(--ink)}
+.srcs{display:none}
+.tabs{padding:0 10px 6px}.tab{padding:6px 12px;font-weight:700;letter-spacing:.03em}
+#more{font-size:20px;line-height:1;padding:6px 12px}
+#morepop{position:absolute;right:10px;top:62px;z-index:8;display:grid;gap:6px;background:rgba(17,27,38,.98);border:1px solid var(--line);border-radius:12px;padding:8px;min-width:170px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#morepop .ib{width:100%;justify-content:flex-start;text-align:left}
 </style>
 </head>
 <body>
 <div id="app">
   <aside id="side">
-    <div id="route"></div><div class="aps" id="aps"></div>
+    <div id="route"></div><div id="rtbox"><span>RUTA</span><input id="rtxt" placeholder="DCT ZMR L155 VTB DCT" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><button id="rtgo" aria-label="Dibujar ruta en la carta IFR">Ver</button></div><div class="aps" id="aps"></div>
     <div id="sideScroll">
       <div class="aipst" id="aipst">Cargando…</div>
       <div id="warn"></div>
@@ -151,7 +168,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
           <div class="note">Sectores ICAO (Doc 8168) con ±5° de flexibilidad en los límites. El diagrama va orientado con el rumbo de acercamiento hacia arriba; la flecha N marca el norte. Gota con 30° respecto al alejamiento.</div>
         </div>
       </details>
-      <div class="srch"><input id="q" type="search" placeholder="Buscar: ils 21, vor 35, salida, lemg star…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+      <div class="srch"><select id="srcsel" aria-label="Fuente"></select><input id="q" type="search" placeholder="Buscar: ils 21, vor 35, salida, lemg star…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
       <div class="tabs" id="tabs"></div>
       <div class="srcs" id="srcs"></div>
       <div id="list"><div class="empty">Cargando cartas…</div></div>
@@ -171,10 +188,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <button class="ib" id="fit" aria-label="Ajustar">Ajustar</button>
       <button class="ib" id="night" aria-label="Modo noche">Noche</button>
       <button class="ib" id="fpin" aria-label="Marcar como favorita" hidden style="display:none">☆</button>
-      <button class="ib" id="favbtn" aria-label="Abrir favoritas">★ Fav</button>
+      <button class="ib" id="favbtn" aria-label="Abrir favoritas">★ Fav</button><button class="ib" id="more" aria-label="Más opciones">⋯</button>
       <button class="ib" id="addfl" aria-label="Añadir a mi vuelo">✈+</button>
     </div>
-    <div id="toast" hidden style="position:absolute;left:50%;top:72px;transform:translateX(-50%);z-index:6;background:rgba(17,27,38,.96);border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-weight:600"></div><div id="rpan" hidden><div class="rh"><b>Ruta IFR</b><span id="rsum"></span><button class="ib" id="rclose" aria-label="Cerrar">✕</button></div><div id="rstr"></div><div id="rlegs"></div><div id="radd"></div><div class="rbt"><button id="rundo">↶ Quitar último</button><button id="rfit">⤢ Ver ruta</button><button id="rclr">Borrar ruta</button></div><datalist id="rdl"></datalist></div><div id="favpop" hidden></div><div id="pal" hidden><button class="sw on" data-c="#e5262a" style="background:#e5262a"></button><button class="sw" data-c="#1f6fe5" style="background:#1f6fe5"></button><button class="sw" data-c="#17a34a" style="background:#17a34a"></button><button class="sw" data-c="#111" style="background:#111"></button><button class="t" data-w="1">Fino</button><button class="t" data-w="2">Grueso</button><button class="t" id="inkErase">Goma</button><button class="t" id="inkUndo">Deshacer</button><button class="t" id="inkClr">Borrar todo</button></div><div id="stage"><div id="hint">Elige un aeropuerto y una carta.<br>Pellizca para hacer zoom, arrastra para moverla y toca dos veces para acercar.</div><div id="cw" hidden><img id="chart" alt=""><svg id="ov"></svg><svg id="ink"></svg></div></div>
+    <div id="toast" hidden style="position:absolute;left:50%;top:72px;transform:translateX(-50%);z-index:6;background:rgba(17,27,38,.96);border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-weight:600"></div><div id="morepop" hidden></div><div id="rpan" hidden><div class="rh"><b>Ruta IFR</b><span id="rsum"></span><button class="ib" id="rclose" aria-label="Cerrar">✕</button></div><div id="rstr" hidden></div><div class="rtx2"><input id="rtxt2" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="LEBZ DCT ZMR L155 VTB DCT LETO"><button id="rtgo2">Dibujar</button></div><div id="rerr" style="color:#ff8a8a;font-size:12.5px;margin:4px 0"></div><div id="rlegs"></div><div id="radd"></div><div class="rbt"><button id="rundo">↶ Quitar último</button><button id="rfit">⤢ Ver ruta</button><button id="rclr">Borrar ruta</button></div><datalist id="rdl"></datalist></div><div id="favpop" hidden></div><div id="pal" hidden><button class="sw on" data-c="#e5262a" style="background:#e5262a"></button><button class="sw" data-c="#1f6fe5" style="background:#1f6fe5"></button><button class="sw" data-c="#17a34a" style="background:#17a34a"></button><button class="sw" data-c="#111" style="background:#111"></button><button class="t" data-w="1">Fino</button><button class="t" data-w="2">Grueso</button><button class="t" id="inkErase">Goma</button><button class="t" id="inkUndo">Deshacer</button><button class="t" id="inkClr">Borrar todo</button></div><div id="stage"><div id="hint">Elige un aeropuerto y una carta.<br>Pellizca para hacer zoom, arrastra para moverla y toca dos veces para acercar.</div><div id="cw" hidden><img id="chart" alt=""><div id="tiles"></div><svg id="ov"></svg><svg id="ink"></svg></div></div>
     <div id="hbox" hidden style="display:none!important">
       <div class="chips" id="bChips"></div>
       <div class="r">
@@ -206,9 +223,9 @@ async function derive(pw){const s=await SALT;const hex=s.salt.match(/../g).map(h
 let KEY=null,MAPF={};
 async function dec(url){const b=new Uint8Array(await (await fetch(url)).arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},KEY,b.slice(12))}
 window.IMGS={};
-async function ensureImg(p){if(IMGS[p])return IMGS[p];const buf=await dec(MAPF[p]);return IMGS[p]=URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}))}
+async function ensureImg(p){if(IMGS[p])return IMGS[p];if(!MAPF[p])return p;const buf=await dec(MAPF[p]);return IMGS[p]=URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}))}
 let DBres;const DBP=new Promise(r=>DBres=r);
-async function unlock(k){KEY=k;const db=JSON.parse(new TextDecoder().decode(await dec('db.bin')));MAPF=db.map;
+async function unlock(k){KEY=k;const db=JSON.parse(new TextDecoder().decode(await dec('db.bin')));MAPF=db.map;try{const a=await (await fetch('aip/data.json')).json();if(a&&a.aip)Object.assign(db.data,a)}catch(e){}
  const th=Object.keys(MAPF).filter(p=>p.includes('th/'));await Promise.all(th.map(p=>ensureImg(p).catch(()=>{})));
  document.getElementById('lock').remove();DBres(db);startSW()}
 (async()=>{const k=await kget();if(k){try{await unlock(k);return}catch(e){}}document.getElementById('lpw').focus()})();
@@ -217,12 +234,12 @@ document.getElementById('lf').onsubmit=async e=>{e.preventDefault();const m=docu
 function startSW(){if(!('serviceWorker' in navigator))return;const sy=document.getElementById('sync');
  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{if(navigator.onLine){sy.hidden=false;sy.textContent='Comprobando actualizaciones…';r.active.postMessage('sync')}});
  navigator.serviceWorker.addEventListener('message',e=>{const m=e.data;if(m.t==='p'){sy.hidden=false;sy.textContent=`Guardando cartas para usar sin internet… ${m.i}/${m.n}`}
-  if(m.t==='done'){const old=localStorage.getItem('efbv');localStorage.setItem('efbv',m.v);if(old&&old!==m.v){sy.textContent='Cartas actualizadas · toca para recargar';sy.onclick=()=>location.reload()}else{sy.textContent='Todo guardado para usar sin internet ✓';setTimeout(()=>sy.hidden=true,2500)}}
+  if(m.t==='done'){const old=localStorage.getItem('efbv');localStorage.setItem('efbv',m.v);if(old&&old!==m.v){sy.textContent='Cartas actualizadas ✓';sy.onclick=()=>location.reload();const go=()=>location.reload();if(document.hidden)document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()},{once:true});else setTimeout(()=>{const busy=document.querySelector('#pen.on,#rpan:not([hidden])');if(!busy)go();else document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()},{once:true})},1800)}else{sy.textContent='Todo guardado para usar sin internet ✓';setTimeout(()=>sy.hidden=true,2500)}}
   if(m.t==='err'){sy.textContent='Sin conexión: usando las cartas guardadas';setTimeout(()=>sy.hidden=true,2500)}})}
 </script>
 <script>
 {
-let AP={FAV:'Favoritas',FLT:'Mi vuelo',CHG:'Cambios AIP',EMTA:'Fichas LEZM',MAN:'Generalidades',ENR:'IFR en ruta'};const SPECIAL=['FAV','FLT','CHG','EMTA','MAN','ENR'];let APN={};
+let AP={FAV:'Favoritas',FLT:'Mi vuelo',EMTA:'Fichas LEZM',MAN:'Generalidades',ENR:'IFR en ruta'};const SPECIAL=['FAV','FLT','EMTA','MAN','ENR'];let APN={};
 const CATS=['Todas','Aeródromo','Llegada','Salida','Aproximación','Otras'];
 const SRCL={'Todas':'Todas','AIP ENAIRE':'AIP ENAIRE','CECAF (SP AF)':'CECAF','Jeppesen':'Jeppesen','Cartas locales EMTA':'Locales EMTA','EMTA':'EMTA'};
 const SORD=['AIP ENAIRE','CECAF (SP AF)','Jeppesen','Cartas locales EMTA','EMTA'];
@@ -240,10 +257,10 @@ function chips(){
   const rb=(leg,lab)=>{const ic=st[leg];return `<button class="rt${st.ap===ic&&ic?' on':''}" data-leg="${leg}"><span><span class="l">${lab}</span><b>${esc(ic||'— — — —')}</b><small>${esc(ic?(APN[ic]||AP[ic]||''):'Elegir aeródromo')}</small></span><span class="dd" data-pick="${leg}">▾</span></button>`};
   $('route').innerHTML=`<div class="route">${rb('dep','SALIDA')}${rb('arr','LLEGADA')}</div>`;
   $('aps').innerHTML=[...SPECIAL,'ALL'].map(k=>k==='ALL'?`<button class="ap" data-pickall="1">Otro<small>aeródromo</small></button>`:k).filter(k=>typeof k!=='string'||k.startsWith('<')||true).map(k=>{if(typeof k==='string'&&k.startsWith('<'))return k;const dot=(k!=='FAV'&&k!=='CHG'&&C.some(x=>x.ap===k&&x.mark))||(k==='CHG'&&C.some(x=>x.mark));return `<button class="ap${st.ap===k?' on':''}" data-ap="${k}">${k==='FAV'?'★':k==='CHG'?'⚑':k==='FLT'?'✈ '+(FLIGHT.length||''):k==='EMTA'?'LEZM':k==='MAN'?'📘 CECAF':k==='ENR'?'🗺 IFR':k}<small>${AP[k]}</small>${dot?'<i></i>':''}</button>`}).join('')+(SPECIAL.includes(st.ap)||st.ap===st.dep||st.ap===st.arr?'':`<button class="ap on" data-ap="${esc(st.ap)}">${esc(st.ap)}<small>${esc(APN[st.ap]||'')}</small></button>`);
-  $('tabs').innerHTML=(st.ap==='EMTA'?['Todas','VOR','VOR/DME']:st.ap==='MAN'||st.ap==='ENR'?['Todas']:CATS).map(c=>`<button class="tab${st.cat===c?' on':''}" data-cat="${c}">${c}</button>`).join('');
+  $('tabs').innerHTML=(st.ap==='EMTA'?['Todas','VOR','VOR/DME']:st.ap==='MAN'||st.ap==='ENR'?['Todas']:CATS).map(c=>`<button class="tab${st.cat===c?' on':''}" data-cat="${c}">${({Todas:'Todo',Aeródromo:'AD',Llegada:'STAR',Salida:'SID',Aproximación:'APP',Otras:'Otras'})[c]||c}</button>`).join('');
   const have=new Set(C.filter(inAp).map(x=>x.src));const avail=['Todas',...SORD.filter(s=>have.has(s))];
   if(!avail.includes(st.src))st.src='Todas';
-  $('srcs').innerHTML=avail.map(s=>`<button class="src${st.src===s?' on':''}" data-src="${esc(s)}">${esc(SRCL[s]||s)}</button>`).join('');
+  $('srcs').innerHTML='';$('srcsel').innerHTML=avail.map(s=>`<option value="${esc(s)}"${st.src===s?' selected':''}>${s==='Todas'?'Todas las fuentes':esc(SRCL[s]||s)}</option>`).join('');$('srcsel').hidden=avail.length<3;
   const n=C.filter(x=>x.ap===st.ap&&x.mark&&x.src==='AIP ENAIRE').length;
   const hasMine=C.some(x=>x.ap===st.ap&&x.src!=='AIP ENAIRE');
   $('warn').innerHTML=n&&hasMine?`<div class="warn">⚠ ${n} carta(s) del AIP de ${esc(st.ap)} han cambiado desde que cargaste tus cartas (${esc(META.mine_loaded)}). Revisa tus CECAF / Jeppesen equivalentes.</div>`:'';
@@ -298,11 +315,23 @@ function inkPath(st){return `<path d="M${st.p.map(q=>q[0].toFixed(1)+','+q[1].to
 function inkDraw(){if(!cur){ink.innerHTML='';return}ink.innerHTML=(INK[cur.k]||[]).map(inkPath).join('')+(stroke?inkPath(stroke):'')}
 function inkPt(e){const r=stage.getBoundingClientRect();const m=new DOMMatrix(getComputedStyle(cw).transform).inverse();const q=m.transformPoint(new DOMPoint(e.clientX-r.left,e.clientY-r.top));return [q.x,q.y]}
 function inkSave(){store.set('ef2_ink',INK)}
+if(st.ap==='CHG')st.ap='FAV';
 let erase=false,erasing=false,penDown=false;
 function eraseAt(q){if(!cur||!INK[cur.k])return;const r=16/(T.s||1),r2=r*r,out=[];
   for(const st of INK[cur.k]){let seg=[];for(const p of st.p){if((p[0]-q[0])**2+(p[1]-q[1])**2<r2){if(seg.length>1)out.push({c:st.c,w:st.w,p:seg});seg=[]}else seg.push(p)}if(seg.length>1)out.push({c:st.c,w:st.w,p:seg})}
   INK[cur.k]=out;inkDraw()}let T={s:1,x:0,y:0,r:0};
-function apply(){cw.style.transform=`translate(${T.x}px,${T.y}px) scale(${T.s}) rotate(${T.r}deg)`}
+function apply(){cw.style.transform=`translate(${T.x}px,${T.y}px) scale(${T.s}) rotate(${T.r}deg)`;if(!apply.q){apply.q=1;requestAnimationFrame(()=>{apply.q=0;tilesUpd()})}}
+function tilesUpd(){if(cur&&cur.geo&&typeof RT!=='undefined'&&RT.length){clearTimeout(tilesUpd.t);tilesUpd.t=setTimeout(()=>{if(Math.abs((tilesUpd.s||0)-T.s)>1e-4){tilesUpd.s=T.s;drawOverlay()}},140)}const tl=document.getElementById('tiles'),x=cur;if(!tl)return;
+  if(!x||!x.tiles||!img.naturalWidth){if(tl._k){tl.innerHTML='';tl._k=null}return}
+  const W=img.naturalWidth,H=img.naturalHeight,t=x.tiles,k=t.W/W,tw=Math.ceil(t.W/t.c),th=Math.ceil(t.H/t.r);
+  if(tl._k!==x.k){tl.innerHTML='';tl._k=x.k;tl.style.width=W+'px';tl.style.height=H+'px'}
+  if(T.s<0.7)return;
+  const sw=stage.clientWidth,sh=stage.clientHeight,m=200;let bx0=(-T.x)/T.s-m,by0=(-T.y)/T.s-m,bx1=bx0+sw/T.s+2*m,by1=by0+sh/T.s+2*m;
+  if(T.r){bx0=by0=-1e9;bx1=by1=1e9}
+  for(let r=0;r<t.r;r++)for(let c=0;c<t.c;c++){const x0=c*tw/k,y0=r*th/k,w=Math.min(tw,t.W-c*tw)/k,h=Math.min(th,t.H-r*th)/k;
+    if(x0>bx1||x0+w<bx0||y0>by1||y0+h<by0)continue;const id=`${r}_${c}`;if(tl.querySelector(`[data-t="${id}"]`))continue;
+    const e=document.createElement('img');e.dataset.t=id;e.alt='';e.style.cssText=`left:${x0}px;top:${y0}px;width:${w}px;height:${h}px`;tl.appendChild(e);
+    const p=`${t.p}_${r}_${c}.jpg`,kk=x.k;(window.ensureImg?ensureImg(p):Promise.resolve(SRC(p))).then(u=>{if(cur&&cur.k===kk)e.src=u}).catch(()=>{})}}
 function dims(){const rot=T.r%180!==0;return rot?[img.naturalHeight,img.naturalWidth]:[img.naturalWidth,img.naturalHeight]}
 function fit(){
   if(!img.naturalWidth)return;const W=stage.clientWidth,H=stage.clientHeight;const [w,h]=dims();
@@ -426,13 +455,13 @@ function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout
 
 /* ===== Ruta IFR sobre las cartas en ruta ===== */
 let IFR=null,RT=store.get('ef2_route',[]),AWG={},PTAW={};
-const saveRT=()=>store.set('ef2_route',RT);
+const saveRT=()=>{store.set('ef2_route',RT);try{syncRtx()}catch(e){}};
 DBP.then(d=>d.ifr).then(d=>{IFR=d;
   for(const [des,segs] of Object.entries(d.aw)){const g=AWG[des]={};
     for(const [a,b,tr,rt,len,lo,hi,mea] of segs){(g[a]=g[a]||[]).push({to:b,tr,len,lo,hi});(g[b]=g[b]||[]).push({to:a,tr:rt!=null?rt:(tr!=null?(tr+180)%360:null),len,lo,hi});
       (PTAW[a]=PTAW[a]||new Set()).add(des);(PTAW[b]=PTAW[b]||new Set()).add(des)}}
   $('rdl').innerHTML=Object.entries(d.pts).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,p])=>`<option value="${esc(k)}">${esc(p[3]||{W:'punto',N:'radioayuda',A:'aeródromo'}[p[2]])}</option>`).join('');
-  rUI();drawOverlay()}).catch(()=>{});
+  rUI();drawOverlay();try{syncRtx()}catch(e){}}).catch(()=>{});
 const D2R=Math.PI/180;
 function lccP(lat,lon,g){const f1=g.p1*D2R,f2=g.p2*D2R,t=f=>Math.tan(Math.PI/4+f/2);const n=Math.log(Math.cos(f1)/Math.cos(f2))/Math.log(t(f2)/t(f1)),F=Math.cos(f1)*t(f1)**n/n,rho=f=>F/t(f*D2R)**n;
   const r=rho(lat),r0=rho(g.c0),th=n*(lon-g.l0)*D2R;return [r*Math.sin(th),r0-r*Math.cos(th)]}
@@ -453,7 +482,7 @@ function rLegs(){const legs=[];if(!IFR)return legs;
     const pa=IFR.pts[a],pb=IFR.pts[b];if(!pa||!pb)continue;const [d,brg]=gc(pa,pb);
     legs.push({from:a,to:b,via:'DCT',trk:Math.round((brg-varAt(pa)+360)%360)||360,dist:d,lvl:''})}
   return legs}
-function routeSVG(W,H){if(!IFR||!cur||!cur.geo||!RT.length)return '';const legs=rLegs(),u=Math.min(W,H)/1000;
+function routeSVG(W,H){if(!IFR||!cur||!cur.geo||!RT.length)return '';const legs=rLegs(),u=1.3/Math.max(T.s||1,.03);
   const ids=RT.length===1?[RT[0].id]:[legs.length?legs[0].from:RT[0].id,...legs.map(l=>l.to)];const P=ids.map(id=>projPt(id,W,H));
   const halo=`stroke="#0b1118" stroke-width="${2.6*u}" paint-order="stroke" stroke-linejoin="round"`;let s='';
   if(P.length>1){const d='M'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L');
@@ -491,9 +520,43 @@ $('rclr').onclick=e=>{if(e.target.dataset.c!=='1'){e.target.dataset.c='1';e.targ
 function rFit(){if(!cur||!cur.geo||!RT.length||!img.naturalWidth)return;const W=img.naturalWidth,H=img.naturalHeight,legs=rLegs();
   const ids=[RT[0].id,...legs.map(l=>l.to)],P=ids.map(id=>projPt(id,W,H)).filter(Boolean);if(!P.length)return;
   let x0=Math.min(...P.map(p=>p[0])),x1=Math.max(...P.map(p=>p[0])),y0=Math.min(...P.map(p=>p[1])),y1=Math.max(...P.map(p=>p[1]));
-  const pad=Math.max(W,H)*.04;x0-=pad;x1+=pad;y0-=pad;y1+=pad;const SW=stage.clientWidth,SH=stage.clientHeight;
+  const pad=Math.max(W,H)*.03;x0-=pad;x1+=pad;y0-=pad;y1+=pad;const pw=$('rpan').hidden||stage.clientWidth<700?0:$('rpan').offsetWidth+20,SW=stage.clientWidth-pw,SH=stage.clientHeight;
   T.r=0;T.s=Math.min(SW/(x1-x0),SH/(y1-y0),1.6);T.x=(SW-(x1+x0)*T.s)/2;T.y=(SH-(y1+y0)*T.s)/2;apply()}
 $('rfit').onclick=rFit;
+
+
+/* --- ruta escrita (estilo Navigraph) --- */
+function rtText(){if(!RT.length)return '';const a=RT.map((r,i)=>i?(r.via&&r.via!=='DCT'?r.via:'DCT')+' '+r.id:r.id);return a.join(' ')}
+function rtBody(){let t=rtText().split(' ');if(t.length&&t[0]===st.dep)t.shift();if(t.length>1&&t[t.length-1]===st.arr){t.pop();if(t[t.length-1]==='DCT'&&t.length>1){} }return t.join(' ')}
+function parseRoute(str){const errs=[];if(!IFR)return {rt:RT,errs:['Cargando datos…']};
+  let t=String(str||'').toUpperCase().replace(/[^A-Z0-9/ ]/g,' ').split(/\s+/).filter(Boolean).map(x=>x.split('/')[0]).filter(x=>!/^[NKM]\d{3,4}[FASM]\d{3,4}$/.test(x)&&x!=='SID'&&x!=='STAR');
+  const P=IFR.pts,isA=x=>P[x]&&P[x][2]==='A',rt=[];let via='DCT';
+  if(!(t.length&&isA(t[0]))&&st.dep&&P[st.dep])rt.push({id:st.dep,via:''});
+  for(const x of t){if(x==='DCT'){via='DCT';continue}
+    if(AWG[x]&&!P[x]){via=x;continue}
+    if(!P[x]){if(/^[A-Z]{2,5}\d[A-Z]$/.test(x))continue;errs.push(`No conozco «${x}»`);continue}
+    if(!rt.length){rt.push({id:x,via:''});via='DCT';continue}
+    if(rt[rt.length-1].id===x){via='DCT';continue}
+    if(via!=='DCT'&&!awPath(via,rt[rt.length-1].id,x)){errs.push(`${via} no une ${rt[rt.length-1].id} con ${x} (lo pongo DCT)`);via='DCT'}
+    rt.push({id:x,via});via='DCT'}
+  const lastA=t.length&&isA(t[t.length-1]);
+  if(!lastA&&st.arr&&P[st.arr]&&rt.length&&rt[rt.length-1].id!==st.arr)rt.push({id:st.arr,via:'DCT'});
+  return {rt,errs}}
+function goRoute(str){const {rt,errs}=parseRoute(str);RT=rt;saveRT();$('rerr').textContent=errs.join(' · ');
+  if(errs.length)toast(errs[0]);
+  if(!(cur&&cur.geo)){const lo=C.find(x=>x.geo==='LIFR');if(lo)open(lo.k)}
+  $('rpan').hidden=false;rUI();drawOverlay();syncRtx();const f=()=>setTimeout(()=>{rFit();drawOverlay()},60);if(img.complete&&img.naturalWidth&&cur&&cur.geo&&img.src.includes('ifr'))f();else img.addEventListener('load',f,{once:true})}
+function syncRtx(){const b=rtBody();if(document.activeElement!==$('rtxt'))$('rtxt').value=b;if(document.activeElement!==$('rtxt2'))$('rtxt2').value=rtText()}
+$('rtgo').onclick=()=>goRoute($('rtxt').value);
+$('rtxt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('rtxt').blur();goRoute($('rtxt').value)}});
+$('rtgo2').onclick=()=>goRoute($('rtxt2').value);
+$('rtxt2').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('rtxt2').blur();goRoute($('rtxt2').value)}});
+/* --- menú ⋯ --- */
+['rot','fit','night','addfl'].forEach(id=>{const b=$(id);if(b){$('morepop').appendChild(b)}});
+$('rot').textContent='⟳ Girar carta';$('fit').textContent='⤢ Ajustar a pantalla';$('night').textContent='🌙 Modo noche';
+$('more').onclick=e=>{e.stopPropagation();$('morepop').hidden=!$('morepop').hidden};
+document.addEventListener('click',e=>{if(!$('morepop').hidden&&!e.target.closest('#morepop,#more'))$('morepop').hidden=true});
+$('morepop').addEventListener('click',e=>{if(e.target.closest('.ib'))setTimeout(()=>$('morepop').hidden=true,150)});
 
 function drawOverlay(){
   $('hbtn').classList.toggle('on',showHold);
@@ -571,6 +634,7 @@ holdDraw();
 $('aps').onclick=e=>{if(e.target.closest('[data-pickall]')){pickOpen(null);return}const b=e.target.closest('[data-ap]');if(!b)return;st.ap=b.dataset.ap;st.cat='Todas';save();chips();list()};
 $('tabs').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;st.cat=b.dataset.cat;save();chips();list()};
 $('srcs').onclick=e=>{const b=e.target.closest('[data-src]');if(!b)return;st.src=b.dataset.src;save();chips();list()};
+$('srcsel').onchange=e=>{st.src=e.target.value;save();chips();list()};
 $('q').oninput=e=>{st.q=e.target.value;list()};
 $('list').onclick=e=>{const fu=e.target.closest('[data-up],[data-dn],[data-rm]');if(fu){const i=+(fu.dataset.up??fu.dataset.dn??fu.dataset.rm);if(fu.dataset.rm!=null)FLIGHT.splice(i,1);else{const j=fu.dataset.up!=null?i-1:i+1;if(j>=0&&j<FLIGHT.length)[FLIGHT[i],FLIGHT[j]]=[FLIGHT[j],FLIGHT[i]]}saveFl();chips();list();return}const pin=e.target.closest('[data-pin]');if(pin){const k=pin.dataset.pin;favs.has(k)?favs.delete(k):favs.add(k);save();list();if(cur&&cur.k===k)setPin(favs.has(k));return}
   const it=e.target.closest('[data-k]');if(it)open(it.dataset.k)};
@@ -601,7 +665,7 @@ $('pick').onclick=e=>{if(e.target.id==='pick'){$('pick').hidden=true;return}cons
   if(pickLeg==='dep'||pickLeg==='arr')setLeg(pickLeg,b.dataset.ic);else{st.ap=b.dataset.ic;st.cat='Todas';save();chips();list()}};
 $('route').onclick=e=>{const d=e.target.closest('[data-pick]');if(d){pickOpen(d.dataset.pick);return}const b=e.target.closest('[data-leg]');if(!b)return;const leg=b.dataset.leg,ic=st[leg];
   if(!ic){pickOpen(leg);return}if(st.ap===ic){pickOpen(leg);return}st.ap=ic;const ps=preselect(leg,ic);st.cat=ps?ps.c:'Todas';save();chips();list();if(ps)open(ps.x.k)};
-function flBtn(){const on=cur&&FLIGHT.includes(cur.k);$('addfl').classList.toggle('on',!!on);$('addfl').textContent=on?'✈✓':'✈+'}
+function flBtn(){const on=cur&&FLIGHT.includes(cur.k);$('addfl').classList.toggle('on',!!on);$('addfl').textContent=on?'✈ Quitar de Mi vuelo':'✈ Añadir a Mi vuelo'}
 $('addfl').onclick=()=>{if(!cur)return;const i=FLIGHT.indexOf(cur.k);if(i>=0)FLIGHT.splice(i,1);else FLIGHT.push(cur.k);saveFl();flBtn();chips();list()};
 $('back').onclick=()=>$('app').classList.remove('open');
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
