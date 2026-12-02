@@ -163,6 +163,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #gpsbox{position:absolute;left:0;right:0;top:60px;z-index:6;display:flex;gap:1px;background:#000;border-bottom:1px solid #000;overflow-x:auto;scrollbar-width:none}
 #gpsbox .c{flex:1;min-width:64px;background:#1c1f24;padding:3px 8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center}#gpsbox .c.w b{color:#ffb84d;font-size:13px}
 #gpsbox small{font:700 9.5px system-ui;color:#9aa4ae;letter-spacing:.06em}#gpsbox b{font:700 17px ui-monospace,Menlo,monospace;color:#fff;white-space:nowrap}
+#gpsbox button.best{width:auto;flex:none;font:800 13px system-ui;color:#ffb84d;padding:0 12px}#gpsbox button.best u{color:#fff}
 #gpsbox button{flex:none;width:48px;background:#1c1f24;color:#9aa4ae;font-size:22px;border:0}#gpsbox button.on{color:#2f80ed}
 #view.gps #stage{top:104px}#view.gps #dcard{top:104px}#gpsb.on{background:#2f80ed!important;color:#fff!important}
 </style>
@@ -695,9 +696,10 @@ function gpsBox(){const b=$('gpsbox');if(!GPS.on){b.hidden=true;return}b.hidden=
     if(best){let i=best.i;if(i<RT.length-1){const a=IFR.pts[RT[i].id],nb=IFR.pts[RT[i+1].id],[dab]=gc(a,nb),[dpb]=gc([f.lat,f.lon],nb);if(dpb<dab)i++}
       const nx=RT[i],pt=IFR.pts[nx.id],[d,brg]=gc([f.lat,f.lon],pt);nid=nx.id;dis=d.toFixed(d<10?1:0)+' NM';brgS=String(Math.round((brg-varAt([f.lat,f.lon])+360)%360)||360).padStart(3,'0')+'°';
       if(f.gs>30){const m=Math.round(d/f.gs*60);ete=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}}}
-  const has=!!posFn(img.naturalWidth||1,img.naturalHeight||1);
+  const W0=img.naturalWidth||1,H0=img.naturalHeight||1,PF=posFn(W0,H0);let has=!!PF,inside=false;
+  if(PF){const [px,py]=PF(f.lat,f.lon);inside=PF.box?(px>=PF.box[0]&&px<=PF.box[2]&&py>=PF.box[1]&&py<=PF.box[3]):(px>=0&&px<=W0&&py>=0&&py<=H0)}
   b.innerHTML=cell('GS',f.gs!=null?Math.round(f.gs)+' kt':'—')+cell('TRK',GPS.trk!=null?String(Math.round(GPS.trk)).padStart(3,'0')+'°':'—')+cell('ALT GPS',f.alt!=null?Math.round(f.alt/0.3048).toLocaleString('es-ES')+' ft':'—')+
-   cell('SIG',esc(nid))+cell('DTK',brgS)+cell('DIS',dis)+cell('ETE',ete)+(has?'':`<div class="c w"><small>CARTA</small><b>sin posición</b></div>`)+`<button id="gpsfol" class="${GPS.follow?'on':''}">◎</button>`}
+   cell('SIG',esc(nid))+cell('DTK',brgS)+cell('DIS',dis)+cell('ETE',ete)+(inside?'':`<button id="gpsbest" class="best">${has?'Fuera de esta carta':'Carta sin posición'} · <u>Ver dónde estoy</u></button>`)+`<button id="gpsfol" class="${GPS.follow?'on':''}">◎</button>`}
 function gpsCenter(){if(!GPS.fix||!cur||!img.naturalWidth)return;const P=posFn(img.naturalWidth,img.naturalHeight);if(!P)return;const [x,y]=P(GPS.fix.lat,GPS.fix.lon);
   const pw=$('dcard').hidden?0:$('dcard').offsetWidth;T.x=(stage.clientWidth-pw)/2-x*T.s;T.y=stage.clientHeight/2-y*T.s;apply()}
 function gpsOn(){if(!('geolocation' in navigator)){toast('Este dispositivo no da posición');return}GPS.on=true;$('view').classList.add('gps');$('gpsb').classList.add('wait');gpsBox();
@@ -710,7 +712,14 @@ function gpsOn(){if(!('geolocation' in navigator)){toast('Este dispositivo no da
    {enableHighAccuracy:true,maximumAge:2000,timeout:30000})}
 function gpsOff(){GPS.on=false;$('view').classList.remove('gps');if(GPS.wid!=null)navigator.geolocation.clearWatch(GPS.wid);GPS.wid=null;GPS.fix=null;$('gpsb').classList.remove('on','wait');gpsBox();drawOverlay()}
 $('gpsb').onclick=()=>GPS.on?gpsOff():gpsOn();
-$('gpsbox').addEventListener('click',e=>{if(e.target.id==='gpsfol'){GPS.follow=!GPS.follow;gpsBox();if(GPS.follow)gpsCenter()}});
+function gpsBest(){const f=GPS.fix;if(!f||!IFR)return null;let best=null;
+  for(const x of C){if(x.gone)continue;let area=null;
+    if(x.geo){area=1e9}else{const g=IFR.gg&&IFR.gg[x.k];if(!g||(g.sha&&x.sha&&g.sha!==x.sha))continue;const u=g.ax*f.lon+g.bx,v=g.ay*f.lat+g.by;if(u<g.box[0]||u>g.box[2]||v<g.box[1]||v>g.box[3])continue;
+      area=Math.abs((g.box[2]-g.box[0])/g.ax*(g.box[3]-g.box[1])/g.ay);if(/aeródromo|visual/i.test(x.cat+' '+x.name))area*=0.9}
+    if(x.geo==='HIFR')area=2e9;if(!best||area<best.a)best={k:x.k,a:area}}
+  return best&&best.k}
+$('gpsbox').addEventListener('click',e=>{if(e.target.id==='gpsfol'){GPS.follow=!GPS.follow;gpsBox();if(GPS.follow)gpsCenter()}
+  if(e.target.closest('#gpsbest')){const k=gpsBest();if(k){GPS.follow=true;open(k);const go=()=>setTimeout(()=>{gpsCenter();drawOverlay();gpsBox()},80);img.addEventListener('load',go,{once:true})}else toast('No hay ninguna carta que cubra tu posición')}});
 stage.addEventListener('pointerdown',()=>{if(GPS.on&&GPS.follow&&!pen){GPS.follow=false;gpsBox()}},true);
 
 function drawOverlay(){
