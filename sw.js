@@ -10,7 +10,11 @@ async function sync(){const r=await fetch('precache.json',{cache:'no-store'});co
  await c.put('precache.json',r);post({t:'done',v:pc.v})}
 async function post(m){for(const cl of await self.clients.matchAll())cl.postMessage(m)}
 self.addEventListener('message',e=>{if(e.data==='sync')e.waitUntil(sync().catch(err=>post({t:'err',e:String(err)})))});
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin)return;
- e.respondWith(caches.open('efb').then(async c=>{const k=u.pathname.endsWith('/')?'./':u.pathname.split('/').slice(-2).join('/').replace(/^[^/]*\/(?!.*\/)/,m=>m.startsWith('b/')?m:'');const hit=await c.match(e.request,{ignoreSearch:true});
-  if(e.request.mode==='navigate'){try{const r=await fetch(e.request);if(r.ok){c.put('./',r.clone());return r}}catch(_){} return hit||c.match('./')||c.match('index.html')}
-  if(hit)return hit;try{const r=await fetch(e.request);if(r.ok&&(u.pathname.includes('/b/')||u.pathname.includes('/aip/')))c.put(e.request,r.clone());return r}catch(_){return new Response('',{status:504})}}))});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin||e.request.method!=='GET')return;
+ e.respondWith((async()=>{const c=await caches.open('efb');
+  if(e.request.mode==='navigate'){
+   try{const r=await fetch(e.request);if(r&&r.ok){c.put('./',r.clone());return r}if(r&&r.type==='opaqueredirect')return r}catch(_){}
+   const m=(await c.match(e.request,{ignoreSearch:true}))||(await c.match('./'))||(await c.match('index.html'));
+   return m||new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font:17px system-ui;background:#0f1720;color:#e8eef5;padding:30px">Sin conexión. Abre la app una vez con internet para guardarla.</body>',{headers:{'Content-Type':'text/html; charset=utf-8'}})}
+  const hit=await c.match(e.request,{ignoreSearch:true});if(hit)return hit;
+  try{const r=await fetch(e.request);if(r&&r.ok&&(u.pathname.includes('/b/')||u.pathname.includes('/aip/')))c.put(e.request,r.clone());return r||new Response('',{status:504})}catch(_){return new Response('',{status:504})}})())});
