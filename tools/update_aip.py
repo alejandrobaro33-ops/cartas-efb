@@ -54,7 +54,7 @@ json.dump(new,open(f'{R}/aip/data.json','w'),ensure_ascii=False,separators=(',',
 shutil.copy(W+'/out/render.json',f'{R}/aip/render.json')
 pc=json.load(open(f'{R}/precache.json'))
 files=[f for f in pc['files'] if not f.startswith('aip/')]+sorted(k for k in keep if os.path.exists(f'{R}/{k}'))
-v=hashlib.sha256(open(f'{R}/db.bin','rb').read()+open(f'{R}/aip/data.json','rb').read()).hexdigest()[:12]
+v=hashlib.sha256(open(f'{R}/db.bin','rb').read()+open(f'{R}/aip/data.json','rb').read()+open(f'{R}/index.html','rb').read()).hexdigest()[:12]
 json.dump(dict(v=v,files=files),open(f'{R}/precache.json','w'))
 marked=[f"{x['ap']} · {x['name']} ({x['mark']})" for x in new['aip'] if x.get('mark') and x.get('mark_date')==time.strftime('%Y-%m-%d')]
 print('EDICION:',new['meta'].get('aip_actualizado'))

@@ -15,8 +15,10 @@ self.addEventListener('message',e=>{if(e.data==='sync')e.waitUntil(sync().catch(
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin||e.request.method!=='GET')return;
  e.respondWith((async()=>{const c=await caches.open('efb');
   if(e.request.mode==='navigate'){
-   try{const r=await fetch(e.request);if(r&&r.ok){c.put('./',r.clone());return r}if(r&&r.type==='opaqueredirect')return r}catch(_){}
+   try{const r=await fetch(e.request.url,{cache:'no-store',credentials:'same-origin'});if(r&&r.ok){c.put('./',r.clone());return r}if(r&&r.type==='opaqueredirect')return r}catch(_){}
    const m=(await c.match(e.request,{ignoreSearch:true}))||(await c.match('./'))||(await c.match('index.html'));
    return m||new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font:17px system-ui;background:#0f1720;color:#e8eef5;padding:30px">Sin conexión. Abre la app una vez con internet para guardarla.</body>',{headers:{'Content-Type':'text/html; charset=utf-8'}})}
+  const net1=e.request.cache==='no-store'||e.request.cache==='no-cache'||/(precache\.json|db\.bin|aip\/data\.json|salt\.json|index\.html|manifest\.webmanifest)$/.test(u.pathname);
+  if(net1){try{const r=await fetch(e.request.url,{cache:'no-store'});if(r&&r.ok)return r}catch(_){}const m=await c.match(e.request,{ignoreSearch:true});return m||new Response('',{status:504})}
   const hit=await c.match(e.request,{ignoreSearch:true});if(hit)return hit;
   try{const r=await fetch(e.request);if(r&&r.ok&&(u.pathname.includes('/b/')||u.pathname.includes('/aip/')))c.put(e.request,r.clone());return r||new Response('',{status:504})}catch(_){return new Response('',{status:504})}})())});

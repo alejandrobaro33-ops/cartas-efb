@@ -248,7 +248,8 @@ function thumbsLazy(){const io=new IntersectionObserver(es=>{for(const e of es)i
 (async()=>{const k=await kget();if(k){try{await unlock(k);return}catch(e){}}document.getElementById('lpw').focus()})();
 document.getElementById('lf').onsubmit=async e=>{e.preventDefault();const m=document.getElementById('lmsg');m.textContent='Comprobando…';
  try{const k=await derive(document.getElementById('lpw').value);await unlock(k);kput(k)}catch(err){m.textContent='Contraseña incorrecta';m.style.color='#ff5c5c'}};
-function startSW(){if(!('serviceWorker' in navigator))return;navigator.serviceWorker.register('sw.js').catch(()=>{});if(navigator.onLine)setTimeout(syncPage,800)}
+function startSW(){if(!('serviceWorker' in navigator))return;navigator.serviceWorker.register('sw.js').then(r=>{try{r.update()}catch(e){}}).catch(()=>{});if(navigator.onLine)setTimeout(syncPage,800);
+ let lastS=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine&&Date.now()-lastS>20000){lastS=Date.now();syncPage();navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}})}
 const SHELLP=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','salt.json','db.bin','aip/data.json'];
 async function syncPage(){const sy=document.getElementById('sync');if(!('caches' in window))return;
  const show=t=>{sy.hidden=false;sy.textContent=t};
