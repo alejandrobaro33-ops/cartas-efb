@@ -18,7 +18,7 @@
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,-apple-system,system-ui,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-#app{display:grid;grid-template-columns:minmax(300px,390px) 1fr;grid-template-rows:minmax(0,1fr);height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app{display:grid;grid-template-columns:minmax(300px,390px) 1fr;grid-template-rows:auto minmax(0,1fr);height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #side{min-height:0;overflow:hidden;display:flex;flex-direction:column;background:var(--pane);border-right:1px solid var(--line);height:100%}
 #sideScroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .aps,.tabs{scrollbar-width:none}.aps::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
@@ -134,7 +134,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ===== interfaz sencilla ===== */
 #aipst,#warn{display:none!important}
 .route{padding:10px 10px 4px}.rt{min-height:48px;padding:6px 8px}.rt b{font-size:17px}
-#rtbox{display:flex;align-items:center;gap:6px;margin:4px 10px 6px;background:#0f1822;border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 10px}
+#rtbox{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:0;background:#0b1118;border-bottom:1px solid var(--line);padding:6px 10px;min-height:52px}#rtbox b{font:800 15px ui-monospace,Menlo,monospace;color:#e8eef5;flex:none}#rtbox input{background:#111b26!important;border:1px solid var(--line)!important;border-radius:9px;padding:9px 10px!important}
 #rtbox span{font-size:10.5px;font-weight:800;color:#ff7fe6;letter-spacing:.05em}
 #rtbox input{flex:1;min-width:0;border:0;background:transparent;color:#ffd6f6;font:600 15px ui-monospace,Menlo,monospace;padding:8px 2px;outline:none;text-transform:uppercase}
 #rtbox button{background:#c2189f;color:#fff;font-weight:800;border-radius:8px;padding:8px 12px;min-height:38px}
@@ -148,9 +148,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 </style>
 </head>
 <body>
-<div id="app">
+<div id="app"><div id="rtbox"><span>RUTA</span><b id="rtdep"></b><input id="rtxt" placeholder="DCT ZMR L155 VTB DCT" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><b id="rtarr"></b><button id="rtgo" aria-label="Dibujar ruta en la carta IFR">Ver en carta IFR</button></div>
   <aside id="side">
-    <div id="route"></div><div id="rtbox"><span>RUTA</span><input id="rtxt" placeholder="DCT ZMR L155 VTB DCT" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><button id="rtgo" aria-label="Dibujar ruta en la carta IFR">Ver</button></div><div class="aps" id="aps"></div>
+    <div id="route"></div><div class="aps" id="aps"></div>
     <div id="sideScroll">
       <div class="aipst" id="aipst">Cargando…</div>
       <div id="warn"></div>
@@ -191,7 +191,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       <button class="ib" id="favbtn" aria-label="Abrir favoritas">★ Fav</button><button class="ib" id="more" aria-label="Más opciones">⋯</button>
       <button class="ib" id="addfl" aria-label="Añadir a mi vuelo">✈+</button>
     </div>
-    <div id="toast" hidden style="position:absolute;left:50%;top:72px;transform:translateX(-50%);z-index:6;background:rgba(17,27,38,.96);border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-weight:600"></div><div id="morepop" hidden></div><div id="rpan" hidden><div class="rh"><b>Ruta IFR</b><span id="rsum"></span><button class="ib" id="rclose" aria-label="Cerrar">✕</button></div><div id="rstr" hidden></div><div class="rtx2"><input id="rtxt2" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="LEBZ DCT ZMR L155 VTB DCT LETO"><button id="rtgo2">Dibujar</button></div><div id="rerr" style="color:#ff8a8a;font-size:12.5px;margin:4px 0"></div><div id="rlegs"></div><div id="radd"></div><div class="rbt"><button id="rundo">↶ Quitar último</button><button id="rfit">⤢ Ver ruta</button><button id="rclr">Borrar ruta</button></div><datalist id="rdl"></datalist></div><div id="favpop" hidden></div><div id="pal" hidden><button class="sw on" data-c="#e5262a" style="background:#e5262a"></button><button class="sw" data-c="#1f6fe5" style="background:#1f6fe5"></button><button class="sw" data-c="#17a34a" style="background:#17a34a"></button><button class="sw" data-c="#111" style="background:#111"></button><button class="t" data-w="1">Fino</button><button class="t" data-w="2">Grueso</button><button class="t" id="inkErase">Goma</button><button class="t" id="inkUndo">Deshacer</button><button class="t" id="inkClr">Borrar todo</button></div><div id="stage"><div id="hint">Elige un aeropuerto y una carta.<br>Pellizca para hacer zoom, arrastra para moverla y toca dos veces para acercar.</div><div id="cw" hidden><img id="chart" alt=""><div id="tiles"></div><svg id="ov"></svg><svg id="ink"></svg></div></div>
+    <div id="toast" hidden style="position:absolute;left:50%;top:72px;transform:translateX(-50%);z-index:6;background:rgba(17,27,38,.96);border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-weight:600"></div><div id="morepop" hidden></div><div id="rpan" hidden><div class="rh"><b>Ruta IFR</b><span id="rsum"></span><button class="ib" id="rclose" aria-label="Cerrar">✕</button></div><div id="rstr" hidden></div><div class="rtx2" hidden style="display:none"><input id="rtxt2" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="LEBZ DCT ZMR L155 VTB DCT LETO"><button id="rtgo2">Dibujar</button></div><div id="rerr" style="color:#ff8a8a;font-size:12.5px;margin:4px 0"></div><div id="rlegs"></div><div id="radd"></div><div class="rbt"><button id="rundo">↶ Quitar último</button><button id="rfit">⤢ Ver ruta</button><button id="rclr">Borrar ruta</button></div><datalist id="rdl"></datalist></div><div id="favpop" hidden></div><div id="pal" hidden><button class="sw on" data-c="#e5262a" style="background:#e5262a"></button><button class="sw" data-c="#1f6fe5" style="background:#1f6fe5"></button><button class="sw" data-c="#17a34a" style="background:#17a34a"></button><button class="sw" data-c="#111" style="background:#111"></button><button class="t" data-w="1">Fino</button><button class="t" data-w="2">Grueso</button><button class="t" id="inkErase">Goma</button><button class="t" id="inkUndo">Deshacer</button><button class="t" id="inkClr">Borrar todo</button></div><div id="stage"><div id="hint">Elige un aeropuerto y una carta.<br>Pellizca para hacer zoom, arrastra para moverla y toca dos veces para acercar.</div><div id="cw" hidden><img id="chart" alt=""><div id="tiles"></div><svg id="ov"></svg><svg id="ink"></svg></div></div>
     <div id="hbox" hidden style="display:none!important">
       <div class="chips" id="bChips"></div>
       <div class="r">
@@ -255,6 +255,7 @@ const badge=x=>x.mark?`<em class="bdg b-${esc(x.mark)}">${esc(x.mark)} ${esc(dm(
 const inAp=x=>st.ap==='FAV'?favs.has(x.k):st.ap==='FLT'?FLIGHT.includes(x.k):st.ap==='CHG'?!!x.mark:x.ap===st.ap;
 function chips(){
   const rb=(leg,lab)=>{const ic=st[leg];return `<button class="rt${st.ap===ic&&ic?' on':''}" data-leg="${leg}"><span><span class="l">${lab}</span><b>${esc(ic||'— — — —')}</b><small>${esc(ic?(APN[ic]||AP[ic]||''):'Elegir aeródromo')}</small></span><span class="dd" data-pick="${leg}">▾</span></button>`};
+  if($('rtdep')){$('rtdep').textContent=st.dep||'';$('rtarr').textContent=st.arr||''}
   $('route').innerHTML=`<div class="route">${rb('dep','SALIDA')}${rb('arr','LLEGADA')}</div>`;
   $('aps').innerHTML=[...SPECIAL,'ALL'].map(k=>k==='ALL'?`<button class="ap" data-pickall="1">Otro<small>aeródromo</small></button>`:k).filter(k=>typeof k!=='string'||k.startsWith('<')||true).map(k=>{if(typeof k==='string'&&k.startsWith('<'))return k;const dot=(k!=='FAV'&&k!=='CHG'&&C.some(x=>x.ap===k&&x.mark))||(k==='CHG'&&C.some(x=>x.mark));return `<button class="ap${st.ap===k?' on':''}" data-ap="${k}">${k==='FAV'?'★':k==='CHG'?'⚑':k==='FLT'?'✈ '+(FLIGHT.length||''):k==='EMTA'?'LEZM':k==='MAN'?'📘 CECAF':k==='ENR'?'🗺 IFR':k}<small>${AP[k]}</small>${dot?'<i></i>':''}</button>`}).join('')+(SPECIAL.includes(st.ap)||st.ap===st.dep||st.ap===st.arr?'':`<button class="ap on" data-ap="${esc(st.ap)}">${esc(st.ap)}<small>${esc(APN[st.ap]||'')}</small></button>`);
   $('tabs').innerHTML=(st.ap==='EMTA'?['Todas','VOR','VOR/DME']:st.ap==='MAN'||st.ap==='ENR'?['Todas']:CATS).map(c=>`<button class="tab${st.cat===c?' on':''}" data-cat="${c}">${({Todas:'Todo',Aeródromo:'AD',Llegada:'STAR',Salida:'SID',Aproximación:'APP',Otras:'Otras'})[c]||c}</button>`).join('');
