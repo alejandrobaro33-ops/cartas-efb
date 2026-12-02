@@ -246,11 +246,33 @@ function thumbsLazy(){const io=new IntersectionObserver(es=>{for(const e of es)i
 (async()=>{const k=await kget();if(k){try{await unlock(k);return}catch(e){}}document.getElementById('lpw').focus()})();
 document.getElementById('lf').onsubmit=async e=>{e.preventDefault();const m=document.getElementById('lmsg');m.textContent='Comprobando…';
  try{const k=await derive(document.getElementById('lpw').value);await unlock(k);kput(k)}catch(err){m.textContent='Contraseña incorrecta';m.style.color='#ff5c5c'}};
-function startSW(){if(!('serviceWorker' in navigator))return;const sy=document.getElementById('sync');
- navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{if(navigator.onLine)r.active.postMessage('sync')});
- navigator.serviceWorker.addEventListener('message',e=>{const m=e.data;if(m.t==='p'){sy.hidden=false;sy._p=1;sy.textContent=`Descargando cartas nuevas… ${m.i}/${m.n}`}
-  if(m.t==='done'){const old=localStorage.getItem('efbv');localStorage.setItem('efbv',m.v);if(old&&old!==m.v){sy.textContent='Cartas actualizadas ✓';sy.onclick=()=>location.reload();const go=()=>location.reload();if(document.hidden)document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()},{once:true});else setTimeout(()=>{const busy=document.querySelector('#pen.on,#rpan:not([hidden])');if(!busy)go();else document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()},{once:true})},1800)}else if(sy._p){sy.textContent='Todo guardado para usar sin internet ✓';setTimeout(()=>sy.hidden=true,2500)}}
-  if(m.t==='err'){if(/quota/i.test(m.e)){sy.hidden=false;sy.textContent='El iPad no tiene espacio para guardar todas las cartas'}else if(sy._p){sy.textContent='Sin conexión: usando las cartas guardadas';setTimeout(()=>sy.hidden=true,2500)}}})}
+function startSW(){if(!('serviceWorker' in navigator))return;navigator.serviceWorker.register('sw.js').catch(()=>{});if(navigator.onLine)setTimeout(syncPage,800)}
+const SHELLP=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','salt.json','db.bin','aip/data.json'];
+async function syncPage(){const sy=document.getElementById('sync');if(!('caches' in window))return;
+ const show=t=>{sy.hidden=false;sy.textContent=t};
+ try{const r=await fetch('precache.json',{cache:'no-store'});if(!r.ok)return;const pc=await r.clone().json();
+  const c=await caches.open('efb'),BASE=new URL('./',location.href).pathname,rel=u=>new URL(u).pathname.slice(BASE.length);
+  let ov=null;try{const o=await c.match('precache.json');ov=o&&(await o.json()).v}catch(_){}
+  const have=new Set((await c.keys()).map(q=>rel(q.url))),miss=pc.files.filter(f=>!have.has(f));
+  if(ov===pc.v&&!miss.length)return;
+  for(const u of SHELLP){try{const x=await fetch(u,{cache:'no-store'});if(x.ok)await c.put(u,x)}catch(_){}}
+  const q=miss.slice(),N=miss.length;let i=0,quota=false;
+  if(N)show(`Descargando cartas nuevas… 0/${N}`);
+  const worker=async()=>{while(q.length&&!quota){const f=q.shift();try{const x=await fetch(f);if(x.ok)await c.put(f,x)}catch(e){if(/quota/i.test(String(e&&e.name)+String(e)))quota=true}i++;if(i%10==0||i===N)show(`Descargando cartas nuevas… ${i}/${N}`)}};
+  await Promise.all([worker(),worker(),worker(),worker()]);
+  if(quota){show('El iPad no tiene espacio para guardar todas las cartas');return}
+  const keep=new Set(pc.files);for(const k of await c.keys()){const x=rel(k.url);if((x.startsWith('b/')||(x.startsWith('aip/')&&x.endsWith('.jpg')))&&!keep.has(x))await c.delete(k)}
+  await c.put('precache.json',r);
+  const old=localStorage.getItem('efbv');localStorage.setItem('efbv',pc.v);
+  if(old&&old!==pc.v){show('Cartas actualizadas ✓');sy.onclick=()=>location.reload();const go=()=>location.reload();
+   if(document.hidden)document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()},{once:true});
+   else setTimeout(()=>{if(!document.querySelector('#pen.on,#rpan:not([hidden])'))go();else document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()},{once:true})},1800)}
+  else if(N){show('Todo guardado para usar sin internet ✓');setTimeout(()=>sy.hidden=true,3000)}
+ }catch(e){if(!sy.hidden){show('Sin conexión: usando las cartas guardadas');setTimeout(()=>sy.hidden=true,2500)}}}
+window.storeInfo=async()=>{try{const c=await caches.open('efb'),pc=await (await c.match('precache.json')).json(),BASE=new URL('./',location.href).pathname;
+  const have=new Set((await c.keys()).map(q=>new URL(q.url).pathname.slice(BASE.length)));const n=pc.files.filter(f=>have.has(f)).length;
+  const per=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():null;const est=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;
+  return `Guardadas ${n}/${pc.files.length}${est?` · ${Math.round(est.usage/1e6)} MB`:''}${per===null?'':per?' · protegidas ✓':' · no protegidas'}`}catch(e){return 'Aún no hay cartas guardadas'}};
 </script>
 <script>
 {
@@ -570,7 +592,8 @@ $('rtxt2').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault()
 /* --- menú ⋯ --- */
 ['rot','fit','night','addfl'].forEach(id=>{const b=$(id);if(b){$('morepop').appendChild(b)}});
 $('rot').textContent='⟳ Girar carta';$('fit').textContent='⤢ Ajustar a pantalla';$('night').textContent='🌙 Modo noche';
-$('more').onclick=e=>{e.stopPropagation();$('morepop').hidden=!$('morepop').hidden};
+{const d=document.createElement('div');d.id='stinfo';d.style.cssText='font-size:12px;color:#8ea0b4;padding:4px 6px 2px;border-top:1px solid var(--line);margin-top:2px';$('morepop').appendChild(d)}
+$('more').onclick=e=>{e.stopPropagation();$('morepop').hidden=!$('morepop').hidden;if(!$('morepop').hidden&&window.storeInfo){$('stinfo').textContent='Comprobando…';storeInfo().then(t=>$('stinfo').textContent=t)}};
 document.addEventListener('click',e=>{if(!$('morepop').hidden&&!e.target.closest('#morepop,#more'))$('morepop').hidden=true});
 $('morepop').addEventListener('click',e=>{if(e.target.closest('.ib'))setTimeout(()=>$('morepop').hidden=true,150)});
 
