@@ -743,10 +743,14 @@ $('list').onclick=e=>{const fu=e.target.closest('[data-up],[data-dn],[data-rm]')
   const it=e.target.closest('[data-k]');if(it)open(it.dataset.k)};
 $('menu').onclick=()=>{const a=$('app');a.classList.toggle('nomenu');$('menu').classList.toggle('on',a.classList.contains('nomenu'));store.set('ef2_nomenu',a.classList.contains('nomenu'));setTimeout(()=>{if(cur)fit()},60)};
 if(store.get('ef2_nomenu',false)){$('app').classList.add('nomenu');$('menu').classList.add('on')}
-$('pen').onclick=()=>{pen=!pen;$('pen').classList.toggle('on',pen);$('pal').hidden=!pen};
+let penTap=0;
+function penLabel(){$('pen').textContent=erase?'🧽':'✏️';$('inkErase').classList.toggle('on',erase)}
+$('pen').onclick=()=>{const now=Date.now();
+  if(now-penTap<380){penTap=0;pen=true;erase=!erase;$('pen').classList.add('on');$('pal').hidden=false;penLabel();toast(erase?'Goma':'Lápiz');return}
+  penTap=now;pen=!pen;$('pen').classList.toggle('on',pen);$('pal').hidden=!pen};
 $('pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){penC=b.dataset.c;document.querySelectorAll('#pal .sw').forEach(x=>x.classList.toggle('on',x===b))}if(b.dataset.w)penW=+b.dataset.w;
-  if(b.id==='inkErase'){erase=!erase;b.classList.toggle('on',erase)}
-  if(b.dataset.c&&erase){erase=false;$('inkErase').classList.remove('on')}
+  if(b.id==='inkErase'){erase=!erase;b.classList.toggle('on',erase);penLabel()}
+  if(b.dataset.c&&erase){erase=false;penLabel()}
   if(b.id==='inkUndo'&&cur&&INK[cur.k]&&INK[cur.k].length){INK[cur.k].pop();inkSave();inkDraw()}
   if(b.id==='inkClr'&&cur&&INK[cur.k]){if(b.dataset.c2){delete INK[cur.k];inkSave();inkDraw();b.textContent='Borrar todo';delete b.dataset.c2}else{b.textContent='¿Seguro? Toca otra vez';b.dataset.c2=1;setTimeout(()=>{b.textContent='Borrar todo';delete b.dataset.c2},2500)}}};
 function setPin(on){const b=$('fpin');b.classList.toggle('on',on);b.textContent=on?'★':'☆'}
@@ -778,7 +782,7 @@ $('fpin').onclick=()=>{if(!cur)return;favs.has(cur.k)?favs.delete(cur.k):favs.ad
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
-let lastTouchEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouchEnd<300&&!e.target.closest('#stage'))e.preventDefault();lastTouchEnd=n},{passive:false});
+let lastTouchEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouchEnd<300&&!e.target.closest('#stage,button,#dcard'))e.preventDefault();lastTouchEnd=n},{passive:false});
 const ro=new ResizeObserver(()=>{if(cur)fit()});ro.observe(stage);
 DBP.then(d=>[d.data,d.mine]).then(([d,m])=>d.airports?[d,m]:fetch('airports.json').then(r=>r.json()).catch(()=>({})).then(a=>{d.airports=a;return [d,m]})).then(([d,m])=>{
   META=d.meta||{};HIST=d.history||[];
